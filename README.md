@@ -99,6 +99,7 @@ El razonamiento completo está en [`docs/diseno.md`](docs/diseno.md).
 ## Contribuir
 
 ```bash
+git config core.hooksPath .githooks     # una vez: verifica antes de cada commit
 ./verificar.sh                          # formato, estilo, tipos y pruebas
 uv run python scripts/mutantes.py       # mete errores a propósito y exige que las pruebas los atrapen
 ```

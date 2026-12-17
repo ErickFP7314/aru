@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# No deja hacer un commit si la verificación falla. Se activa con:
+#   git config core.hooksPath .githooks
+exec "$(git rev-parse --show-toplevel)/verificar.sh"
