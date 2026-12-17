@@ -1,5 +1,7 @@
 # Aru
 
+*[Short version in English](README.en.md)*
+
 Un lenguaje de programación que piensa con la gramática del aymara. *Aru* significa "lengua, palabra".
 
 No es Python con las palabras traducidas. En aymara, el verbo obliga a decir si quien habla vivió lo que
@@ -105,6 +107,17 @@ código.
   palabra es cambiar una línea de datos, sin tocar el código.
 
 El razonamiento completo está en [`docs/diseno.md`](docs/diseno.md).
+
+## Trabajos parecidos
+
+- El [modo *taint* de Perl](https://perldoc.perl.org/perlsec) marca lo que llega de afuera y exige limpiarlo.
+- [`LiteralString`](https://peps.python.org/pep-0675/), de Python, separa el texto escrito en el programa del
+  resto.
+- [A Taint Mode for Python via a Library](https://research.chalmers.se/en/publication/?id=216267) lo hace como
+  biblioteca.
+
+Aru suma un nivel para lo supuesto, un lenguaje entero construido alrededor de la idea y una lengua que ya la
+llevaba en su gramática.
 
 ## Contribuir
 
