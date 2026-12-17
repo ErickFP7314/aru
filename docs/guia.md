@@ -142,7 +142,9 @@ Si respondes 4, muestra:
 Es menor que diez.
 ```
 
-*-chixa* va pegado al final de la condición y quiere decir "si…". *Jan ukhamächixa* es "si no es así". Lo que
+*-chixa* va pegado al final de la condición y aquí hace de "si…". **Es la palabra de la que menos seguros estamos**:
+los libros dan varias formas, y esta podría sonar como "ya que…". Si hablas aymara,
+[dinos cuál usarías](https://github.com/ErickFP7314/aru/issues/new?template=palabra.yml). *Jan ukhamächixa* es "si no es así". Lo que
 se hace en cada caso se escribe abajo, **con cuatro espacios al comienzo**.
 
 Se compara con `=`, `<` y `>`. Una comparación solo sirve para decidir: no se puede mostrar ni guardar.
