@@ -43,7 +43,8 @@ fuentes = ["laime-2020 p.236"]
 forma = "jan ukhamächix"
 glosa = "si no es así"
 fuentes = ["compendio p.276"]
-nota = "Se acepta también con la vocal final completa, jan ukhamächixa. El Compendio la segmenta jan ukhama.:.chi.x. Otra opción publicada es jani ukaxa (TurtleArt, 'else'), que en los diccionarios aparece a menudo como 'o'."
+variantes = [{ forma = "jan ukhamächixa", fuentes = ["compendio p.276", "layme-2011 p.156"] }]
+nota = "La variante lleva la vocal final completa, como la marca -chixa de Layme. El Compendio la segmenta jan ukhama.:.chi.x. Otra opción publicada es jani ukaxa (TurtleArt, 'else'), que en los diccionarios aparece a menudo como 'o'."
 
 [interrogativos.que]
 forma = "kuna"
