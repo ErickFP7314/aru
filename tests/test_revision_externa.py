@@ -289,14 +289,16 @@ def test_exclamar_se_acepta_si_se_abrio_o_si_termina():
 
 def test_cortar_la_salida_no_muestra_un_error_de_python(tmp_path):
     programa = tmp_path / "x.aru"
-    programa.write_text(con_palabras("5000 {vez}\n    1 {mostrar}."), "utf-8")
+    # Pocas vueltas y líneas largas: llena la tubería sin acercarse al tope de pasos.
+    linea = "x" * 1_000
+    programa.write_text(con_palabras(f'1000 {{vez}}\n    "{linea}" {{mostrar}}.'), "utf-8")
     r = subprocess.run(
         f'"{sys.executable}" -m aru "{programa}" | head -1',
         shell=True,
         capture_output=True,
         text=True,
     )
-    assert (r.stdout, r.stderr) == ("1\n", "")
+    assert (r.stdout, r.stderr) == (linea + "\n", "")
 
 
 @pytest.mark.parametrize("control", ["\0", "\x1b[31m", "\a"])
