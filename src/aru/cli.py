@@ -2,22 +2,26 @@
 
 aru programa.aru            ejecuta
 aru programa.aru --traza    ejecuta y muestra cada paso
+aru revisar programa.aru    avisa de los errores sin ejecutar
 aru glosar programa.aru     explica cada palabra y dice de dónde salió
 """
 
 import argparse
 import io
+import json
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from .editor import informe
 from .errores import FalloAru
 from .glosa import glosar
 from .interprete import Paso, Pregunta, Salida, ejecutar
 from .mensajes import escribir_dato, explicar
 from .parser import leer
+from .revision import revisar
 
-ORDENES = ("ejecutar", "glosar")
+ORDENES = ("ejecutar", "revisar", "glosar")
 
 
 def principal(argv: Sequence[str] | None = None) -> int:
@@ -29,7 +33,7 @@ def principal(argv: Sequence[str] | None = None) -> int:
         argumentos.insert(0, "ejecutar")
     opciones = _opciones().parse_args(argumentos)
     try:
-        texto = opciones.archivo.read_text("utf-8-sig")
+        texto = _leer_archivo(opciones.archivo)
     except OSError:
         return _avisar(f"No encuentro el archivo {opciones.archivo}, o no puedo leerlo.", 2)
     except UnicodeDecodeError:
@@ -37,6 +41,8 @@ def principal(argv: Sequence[str] | None = None) -> int:
     try:
         if opciones.orden == "glosar":
             _glosar(texto)
+        elif opciones.orden == "revisar":
+            return _revisar(texto, opciones.json)
         else:
             _ejecutar(texto, opciones.traza)
     except FalloAru as e:
@@ -55,10 +61,18 @@ def _opciones() -> argparse.ArgumentParser:
     ordenes = principal.add_subparsers(dest="orden", required=True)
     correr = ordenes.add_parser("ejecutar", help="ejecuta un programa (es lo normal)")
     correr.add_argument("--traza", action="store_true", help="muestra cada paso y lo guardado")
+    revision = ordenes.add_parser("revisar", help="avisa de los errores sin ejecutar")
+    revision.add_argument("--json", action="store_true", help="salida para un editor")
     glosa = ordenes.add_parser("glosar", help="explica cada palabra y de qué libro salió")
-    for orden in (correr, glosa):
-        orden.add_argument("archivo", type=Path)
+    for orden in (correr, revision, glosa):
+        orden.add_argument("archivo", type=Path, help="un archivo .aru, o - para la entrada")
     return principal
+
+
+def _leer_archivo(archivo: Path) -> str:
+    if str(archivo) == "-":
+        return sys.stdin.buffer.read().decode("utf-8-sig")
+    return archivo.read_text("utf-8-sig")
 
 
 def _avisar(mensaje: str, codigo: int) -> int:
@@ -92,6 +106,22 @@ def _ejecutar(texto: str, traza: bool) -> None:
                     print("    │   " + ", ".join(guardado))
 
 
+def _revisar(texto: str, en_json: bool) -> int:
+    if en_json:
+        print(json.dumps(informe(texto), ensure_ascii=False))
+        return 0
+    try:
+        avisos = revisar(leer(texto)).avisos
+    except FalloAru as e:
+        print(_senalar(texto, e))
+        return 1
+    for a in avisos:
+        print(_senalar(texto, a.fallo, "" if a.seguro else ", según lo que pase antes"))
+    if not avisos:
+        print("Sin avisos.")
+    return int(any(a.seguro for a in avisos))
+
+
 def _glosar(texto: str) -> None:
     anterior = 0
     for g in glosar(texto):
@@ -112,7 +142,7 @@ def _linea(texto: str, posicion: int) -> str:
     return texto[texto.rfind("\n", 0, posicion) + 1 :].split("\n", 1)[0].strip()
 
 
-def _senalar(texto: str, e: FalloAru) -> str:
+def _senalar(texto: str, e: FalloAru, cuando: str = "") -> str:
     """El mensaje, la línea y una marca debajo del lugar exacto."""
     comienzo = texto.rfind("\n", 0, e.inicio) + 1
     linea = texto[comienzo:].split("\n", 1)[0].rstrip()
@@ -120,6 +150,6 @@ def _senalar(texto: str, e: FalloAru) -> str:
     columna = max(e.inicio - comienzo - sangria, 0)
     ancho = max(min(e.fin, comienzo + len(linea)) - e.inicio, 1)
     return (
-        f"Línea {_numero(texto, e.inicio)}: {explicar(e)}\n"
+        f"Línea {_numero(texto, e.inicio)}{cuando}: {explicar(e)}\n"
         f"    {linea.lstrip()}\n    {' ' * columna}{'^' * ancho}"
     )

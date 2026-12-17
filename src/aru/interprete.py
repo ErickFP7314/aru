@@ -106,7 +106,7 @@ class _Maquina:
     def _verificar(self, i: arbol.Verificar) -> list[arbol.Instruccion]:
         """R2: la única forma de subir. Solo sube el nombre verificado."""
         actual = self._nombre(i.nombre, i)
-        if not (_menciona(i.condicion.izq, i.nombre) or _menciona(i.condicion.der, i.nombre)):
+        if not menciona(i.condicion, i.nombre):
             raise FalloAru(Codigo.VERIFICACION_SIN_NOMBRE, i.inicio, i.fin, nombre=i.nombre)
         cumple = self._cumple(i.condicion)
         try:
@@ -190,14 +190,14 @@ def _en_rango(n: int, donde: arbol.Expresion) -> int:
     return n
 
 
-def _menciona(x: arbol.Expresion, nombre: str) -> bool:
+def menciona(x: arbol.Expresion | arbol.Comparacion, nombre: str) -> bool:
     match x:
         case arbol.Nombre():
             return x.nombre == nombre
-        case arbol.Operacion():
-            return _menciona(x.izq, nombre) or _menciona(x.der, nombre)
+        case arbol.Operacion() | arbol.Comparacion():
+            return menciona(x.izq, nombre) or menciona(x.der, nombre)
         case arbol.Azar():
-            return _menciona(x.desde, nombre) or _menciona(x.hasta, nombre)
+            return menciona(x.desde, nombre) or menciona(x.hasta, nombre)
     return False
 
 

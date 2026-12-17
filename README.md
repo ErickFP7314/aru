@@ -45,6 +45,7 @@ git clone https://github.com/ErickFP7314/aru
 cd aru
 uv run aru ejemplos/contar.aru             # ejecuta
 uv run aru ejemplos/contar.aru --traza     # muestra cada paso y cómo se supo cada dato
+uv run aru revisar ejemplos/condicion.aru  # avisa de los errores sin ejecutar
 uv run aru glosar ejemplos/contar.aru      # explica cada palabra, con libro y página
 ```
 

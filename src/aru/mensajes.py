@@ -1,9 +1,10 @@
 """Convierte un error en una frase que dice qué pasó y qué hacer."""
 
 import tomllib
+from collections.abc import Collection
 from pathlib import Path
 
-from procedencia import Dato, Procedencia
+from procedencia import Dato, Procedencia, mas_debil
 
 from .arbol import RESPUESTA
 from .datos import DATOS
@@ -42,6 +43,16 @@ def _detalles(e: FalloAru) -> list[str]:
     if d.get("nombre") == RESPUESTA:
         detalles.append("respuesta")
     return detalles
+
+
+def etiqueta(posibles: Collection[Procedencia]) -> str:
+    """Cómo se sabe un dato que podría tener varias procedencias; "" si es testimonial seguro."""
+    if not posibles:
+        return ""
+    peor = mas_debil(*posibles)
+    if peor is Procedencia.TESTIMONIAL:
+        return ""
+    return _ETIQUETAS[peor.value] if len(posibles) == 1 else f"quizás {_ETIQUETAS[peor.value]}"
 
 
 def escribir_dato(dato: Dato[int] | Dato[str]) -> str:

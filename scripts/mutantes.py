@@ -26,7 +26,7 @@ MUTANTES = [
     ("aru/interprete.py", "return supuesto(", "return contado(", "R6"),
     ("aru/interprete.py", "if n is None else contado(", "if n is None else vivido(", "entrada"),
     ("aru/interprete.py", "contado(respuesta.strip())", "vivido(respuesta.strip())", "entrada"),
-    ("aru/interprete.py", "if not (_menciona(", "if False and (_menciona(", "R2"),
+    ("aru/interprete.py", "if not menciona(i.condicion, i.nombre):", "if False:", "R2"),
     ("aru/interprete.py", "self._contar(i)  # un", "pass  # un", "presupuesto"),
     (
         "aru/parser.py",
