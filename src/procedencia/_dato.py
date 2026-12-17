@@ -98,6 +98,8 @@ class Dato(Generic[T]):
     __rfloordiv__ = _operacion(operator.floordiv, invertida=True)
     __mod__ = _operacion(operator.mod)
     __rmod__ = _operacion(operator.mod, invertida=True)
+    __pow__ = _operacion(operator.pow)
+    __rpow__ = _operacion(operator.pow, invertida=True)
     __lt__ = _operacion(operator.lt)
     __le__ = _operacion(operator.le)
     __gt__ = _operacion(operator.gt)
@@ -117,10 +119,21 @@ class Dato(Generic[T]):
         self.exigir(Procedencia.TESTIMONIAL)
         return operator.index(self.valor)  # type: ignore[arg-type]
 
+    def __neg__(self) -> Dato[Any]:
+        return self.aplicar(operator.neg)  # type: ignore[arg-type]
+
+    def __abs__(self) -> Dato[Any]:
+        return self.aplicar(abs)  # type: ignore[arg-type]
+
     def __str__(self) -> str:
+        return format(self)
+
+    def __format__(self, formato: str) -> str:
+        """El formato se aplica al valor. Si no es testimonial, la marca queda a la vista."""
+        texto = format(self.valor, formato)
         if self.procedencia is Procedencia.TESTIMONIAL:
-            return str(self.valor)
-        return f"{self.valor} [{self.procedencia.nombre}]"
+            return texto
+        return f"{texto} [{self.procedencia.nombre}]"
 
     def aplicar(self, f: Callable[[T], U]) -> Dato[U]:
         """Transforma el valor sin cambiar cómo se supo."""

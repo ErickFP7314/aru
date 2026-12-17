@@ -88,6 +88,9 @@ for _ in range(veces):  # ahora sí
 - **Mostrar conserva la marca.** `print(contado(5))` escribe `5 [no testimonial]`.
 - **`@exige()`** protege tus funciones: rechaza lo que nadie verificó.
 
+Un ejemplo con un error real, cobrar el precio que mandó el navegador:
+[`ejemplos/python/tienda.py`](ejemplos/python/tienda.py).
+
 `dato.valor` entrega el valor sin marca. Es una salida de emergencia, y por eso queda a la vista en el
 código.
 

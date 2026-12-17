@@ -151,3 +151,56 @@ def test_exige_revisa_tambien_args_y_kwargs_variables():
         unir(1, contado(2))
     with pytest.raises(ProcedenciaInsuficiente, match="a es"):
         unir(a=contado(2))
+
+
+def test_signo_potencia_y_valor_absoluto():
+    assert par(-contado(3)) == (-3, N)
+    assert par(abs(supuesto(-3))) == (3, S)
+    assert par(contado(3) ** 2) == (9, N)
+    assert par(2 ** contado(3)) == (8, N)
+
+
+def test_sumar_una_lista_conserva_el_mas_debil():
+    assert par(sum([vivido(1), contado(2), 3])) == (6, N)
+
+
+def test_el_formato_se_aplica_al_valor_y_la_marca_queda():
+    assert f"{contado(3.14159):.2f}" == "3.14 [no testimonial]"
+    assert f"{vivido(3.14159):.2f}" == "3.14"
+
+
+def test_textos():
+    assert par("hola " + contado("Ana")) == ("hola Ana", N)
+    assert par(contado("%s-%s") % ("a", "b")) == ("a-b", N)
+
+
+def test_no_se_puede_recorrer_ni_medir_sin_decirlo():
+    """Lo que Dato no sabe hacer falla fuerte, en vez de perder la marca en silencio."""
+    for f in (len, list, sorted):
+        with pytest.raises(TypeError):
+            f(contado("123"))
+    with pytest.raises(ProcedenciaInsuficiente):
+        float(contado(1.5))
+    assert par(contado("123").aplicar(len)) == (3, N)
+
+
+def test_comparar_datos_entre_si():
+    assert par(max(contado(3), vivido(5))) == (5, T)
+    assert [d.valor for d in sorted([contado(3), vivido(1)])] == [1, 3]
+
+
+def test_se_puede_copiar_y_guardar():
+    import copy
+    import pickle
+
+    original = contado([1, 2])
+    for copia in (copy.deepcopy(original), pickle.loads(pickle.dumps(original))):
+        assert par(copia) == ([1, 2], N)
+
+
+def test_exige_conserva_nombre_y_documentacion():
+    @exige()
+    def cobrar(total):
+        """Cobra."""
+
+    assert (cobrar.__name__, cobrar.__doc__) == ("cobrar", "Cobra.")

@@ -1,6 +1,9 @@
 """Los programas de `ejemplos/` hacen lo que dice su `.json`."""
 
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -54,3 +57,16 @@ def test_ejemplo(archivo, caso):
 
 def test_hay_ejemplos():
     assert len(CASOS) >= 10
+
+
+def test_la_tienda_no_cobra_un_precio_que_vino_de_afuera():
+    r = subprocess.run(
+        [sys.executable, CARPETA / "python" / "tienda.py"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        env=os.environ | {"PYTHONIOENCODING": "utf-8"},
+    )
+    rechazo, cobro = r.stdout.splitlines()
+    assert rechazo.startswith("No se cobró: total es no testimonial")
+    assert cobro == "Cobrado: 36 Bs"
