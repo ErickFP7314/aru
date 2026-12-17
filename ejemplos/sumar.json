@@ -1,0 +1,6 @@
+{
+  "casos": [
+    {"respuestas": ["4"], "lineas": [2, 3, 4], "salidas": [[[5, "no_testimonial"]]], "error": null, "final": {"jakhu": [5, "no_testimonial"]}},
+    {"respuestas": ["tunka payani"], "lineas": [2, 3, 4], "salidas": [[[13, "no_testimonial"]]], "error": null, "final": {"jakhu": [13, "no_testimonial"]}}
+  ]
+}

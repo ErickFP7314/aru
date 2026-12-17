@@ -1,0 +1,61 @@
+# Lo que lee la persona. En castellano hasta que haya traducción revisada por hablantes.
+# Cada mensaje dice qué pasó y qué hacer. {así} se llena con los datos del error; {mostrar},
+# {verificar}… con las palabras del lenguaje.
+
+[etiquetas]
+no_testimonial = "dato recibido"
+supuesto = "supuesto"
+
+[errores]
+caracter_desconocido = "No conozco el signo «{caracter}». Bórralo o ponlo dentro de un texto entre comillas."
+texto_sin_cerrar = "Falta cerrar las comillas de este texto."
+numero_con_punto = "No entiendo «{numero}». Solo uso números enteros, sin puntos ni comas."
+sangria_inconsistente = "Esta línea no está alineada con ninguna de las anteriores. Revisa los espacios del comienzo."
+
+sangria_inesperada = "Esta línea está más adentro, pero la anterior no abre ningún bloque. Quita los espacios del comienzo."
+bloque_vacio = "Falta decir qué hacer. Escríbelo en la línea siguiente, con cuatro espacios al comienzo."
+bloque_en_linea = "«{palabra}» va al final de su línea. Lo que sigue se escribe abajo, con cuatro espacios al comienzo."
+si_no_suelto = "«{si_no}» va justo después del bloque de una condición, y a su misma altura."
+
+falta_accion = "Falta decir qué hacer. La acción va al final: por ejemplo, {mostrar}."
+accion_desconocida = "No conozco la acción «{palabra}»."
+accion_desconocida_parecida = "No conozco «{palabra}». ¿Quisiste escribir {sugerencia}?"
+accion_desconocida_vocal = "No conozco «{palabra}». El aymara se escribe con a, i, u: ¿quisiste escribir {sugerencia}?"
+accion_no_final = "La acción va al final de la oración: pon {accion} después de lo demás."
+
+falta_argumento = "Aquí falta algo: {falta}."
+falta_argumento_valor = "Falta el dato. Escríbelo antes de la acción."
+falta_argumento_destino = "Falta decir dónde guardarlo. Escribe un nombre con -{ru} al final, como jakhu{ru}."
+falta_argumento_destino_sugerencia = "Para guardar con ese nombre, sepáralo con un guion: {sugerencia}."
+falta_argumento_pregunta = "Falta la pregunta. Escríbela entre comillas antes de {preguntar}."
+falta_argumento_condicion = "Falta la condición entre paréntesis: por ejemplo, jakhu (jakhu < 10) {verificar}."
+falta_argumento_nombre = "Falta decir qué dato compruebas: por ejemplo, jakhu (jakhu < 10) {verificar}."
+falta_argumento_desde = "Falta desde qué número: por ejemplo, (1-{ta} 6-{ru} {azar})."
+falta_argumento_hasta = "Falta hasta qué número: por ejemplo, (1-{ta} 6-{ru} {azar})."
+argumento_sobrante = "Esto sobra aquí. Quítalo o escríbelo en otra oración."
+sufijo_sobrante = "A «{palabra}» le sobra -{sufijo} en esta oración. Escribe solo {raiz}."
+oracion_ambigua = "No sé dónde guardar: «{lectura1}» y «{lectura2}» terminan en -{ru}. Separa con un guion el que sea el destino."
+nombre_reservado = "«{palabra}» ya es una palabra del lenguaje. Elige otro nombre."
+
+numeral_mal_formado = "Este número en aymara no está bien armado."
+numeral_mal_formado_sugerencia = "Este número en aymara se escribe {sugerencia}."
+numeral_fuera_de_rango = "En aymara solo leo números hasta {maximo}. Escríbelo con cifras."
+plural_tras_numeral = "Después de un número no hace falta el plural. Escribe solo {sugerencia}."
+interrogativo_sin_sa = "Para preguntar, la palabra lleva su sufijo: {sugerencia}."
+
+verdad_fuera_de_condicion = "Una comparación solo sirve para decidir o para comprobar. No se puede mostrar ni guardar."
+condicion_sin_comparacion = "La condición tiene que comparar algo, con =, < o >. Por ejemplo, jakhu < 10."
+expresion_incompleta = "Esta cuenta está incompleta: falta un dato."
+parentesis_sin_cerrar = "Este paréntesis no tiene pareja."
+demasiado_anidado = "Esto es demasiado largo o tiene demasiados niveles. Divídelo en partes más cortas."
+
+procedencia_insuficiente = "Este número lo dijo alguien de afuera y nadie lo comprobó. Usa {verificar} antes de repetir."
+procedencia_insuficiente_supuesto = "Este número es supuesto y nadie lo comprobó. Usa {verificar} antes de repetir."
+nombre_desconocido = "No conozco «{nombre}». ¿Lo guardaste antes con {guardar}?"
+nombre_desconocido_respuesta = "Todavía no hay ninguna respuesta. Pregunta algo antes con {preguntar}."
+tipo_incompatible = "No puedo usar «{op}» entre un {izq} y un {der}."
+desborde_entero = "Este número es demasiado grande."
+repeticion_negativa = "No puedo repetir {veces} veces. Tiene que ser cero o más."
+presupuesto_agotado = "El programa dio más de {maximo} pasos y lo detuve. Revisa cuántas veces repite."
+rango_azar_invalido = "El primer número, {desde}, tiene que ser menor o igual que el segundo, {hasta}."
+verificacion_sin_nombre = "La condición tiene que hablar de «{nombre}», que es lo que compruebas."

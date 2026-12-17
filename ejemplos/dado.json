@@ -1,0 +1,5 @@
+{
+  "casos": [
+    {"respuestas": [], "azar": 4, "lineas": [2, 3], "salidas": [[[4, "supuesto"]]], "error": null, "final": {"jakhu": [4, "supuesto"]}}
+  ]
+}

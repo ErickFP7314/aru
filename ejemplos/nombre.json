@@ -1,0 +1,5 @@
+{
+  "casos": [
+    {"respuestas": ["Ana"], "lineas": [2, 3, 4], "salidas": [[["¡Jallalla!", "testimonial"], ["Ana", "no_testimonial"]]], "error": null, "final": {"suti": ["Ana", "no_testimonial"]}}
+  ]
+}

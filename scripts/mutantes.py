@@ -33,7 +33,7 @@ MUTANTES = [
         "return arbol.Si(inicio, fin, comparacion,",
         "return arbol.Verificar(inicio, fin, 'jakhu', comparacion,",
         "R2",
-    ),  # noqa: E501
+    ),
 ]
 
 

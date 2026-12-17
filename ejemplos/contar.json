@@ -1,0 +1,6 @@
+{
+  "casos": [
+    {"respuestas": ["3"], "lineas": [2, 3, 4, 5, 6, 6, 6], "salidas": [[["jallalla", "testimonial"]], [["jallalla", "testimonial"]], [["jallalla", "testimonial"]]], "error": null, "final": {"jakhu": [3, "testimonial"]}},
+    {"respuestas": ["25"], "lineas": [2, 3, 4, 8], "salidas": [[["Ese número no sirve.", "testimonial"]]], "error": null, "final": {"jakhu": [25, "no_testimonial"]}}
+  ]
+}

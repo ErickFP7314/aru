@@ -1,34 +1,72 @@
 # Aru
 
-*Aru* significa "lengua, palabra" en aymara. Este proyecto busca un lenguaje de programación que piense
-con la gramática del aymara, en vez de traducirle las palabras a Python.
+Un lenguaje de programación que piensa con la gramática del aymara. *Aru* significa "lengua, palabra".
 
-**Estado: en construcción.** Hoy funciona la biblioteca `procedencia`. El lenguaje viene después.
+No es Python con las palabras traducidas. En aymara, el verbo obliga a decir si quien habla vivió lo que
+cuenta o se enteró de otro modo. En Aru, **cada dato recuerda cómo se supo**, y el lenguaje no te deja
+confiar en uno que nadie comprobó.
 
-## La idea
+**Estado: versión de prueba.** Funciona, pero ninguna palabra aymara está revisada por hablantes todavía.
 
-En aymara, el verbo obliga a decir si quien habla vivió lo que cuenta o se enteró de otro modo. Un
-programa casi nunca lo hace: un número que escribiste tú y uno que tecleó un desconocido se ven iguales.
+## Un programa
+
+```
+"¿Cuántas veces?" jiskt'aña.
+jakhuru jaysawi imaña.
+jakhu (jakhu < 10) uñakipaña.
+    jakhu kuti
+        "jallalla" uñacht'ayaña.
+jan ukhamächixa
+    "Ese número no sirve." uñacht'ayaña.
+```
+
+| Línea | Qué dice |
+|---|---|
+| 1 | Pregunta cuántas veces. *Jiskt'aña* es "preguntar", y la acción va al final. |
+| 2 | Guarda la respuesta en *jakhu*, "número". El sufijo *-ru* es "a, hacia": marca el destino. |
+| 3 | Comprueba que *jakhu* sea menor que 10. Desde aquí es un dato comprobado. |
+| 4 y 5 | Lo repite esa cantidad de veces. *Kuti* es "vez". |
+| 6 y 7 | "Si no es así", avisa. |
+
+Si borras la línea 3, Aru se detiene y lo explica:
+
+```
+Línea 3: Este número lo dijo alguien de afuera y nadie lo comprobó. Usa uñakipaña antes de repetir.
+    jakhu kuti
+    ^^^^^^^^^^
+```
+
+## Probarlo
+
+Todavía no está en PyPI. Necesitas [uv](https://docs.astral.sh/uv/):
+
+```bash
+git clone https://github.com/ErickFP7314/aru
+cd aru
+uv run aru ejemplos/contar.aru             # ejecuta
+uv run aru ejemplos/contar.aru --traza     # muestra cada paso y cómo se supo cada dato
+uv run aru glosar ejemplos/contar.aru      # explica cada palabra, con libro y página
+```
+
+Hay más programas en [`ejemplos/`](ejemplos/).
+
+## La misma idea en Python
+
+Aru está construido sobre una biblioteca pequeña, `procedencia`, que puedes usar sin saber nada de aymara:
 
 ```python
 from procedencia import contado
 
 veces = contado(input("¿Cuántas veces? ")).aplicar(int)
 
-for _ in range(veces):  # ProcedenciaInsuficiente: este dato es no testimonial
+for _ in range(veces):  # ProcedenciaInsuficiente: nadie lo comprobó
     print("jallalla")
-```
 
-Antes de usarlo hay que comprobarlo, a propósito y a la vista:
-
-```python
 veces = veces.verificar(lambda n: 0 < n < 10)
 
 for _ in range(veces):  # ahora sí
     print("jallalla")
 ```
-
-## La biblioteca
 
 | Nivel | Cómo se crea | Qué es |
 |---|---|---|
@@ -42,27 +80,27 @@ for _ in range(veces):  # ahora sí
 - **Mostrar conserva la marca.** `print(contado(5))` escribe `5 [no testimonial]`.
 - **`@exige()`** protege tus funciones: rechaza lo que nadie verificó.
 
-`dato.valor` entrega el valor sin marca. Es una salida de emergencia, y por eso queda escrita en el código.
-
-## Probarlo
-
-Todavía no está en PyPI. Necesitas [uv](https://docs.astral.sh/uv/):
-
-```bash
-git clone https://github.com/ErickFP7314/aru
-cd aru
-uv run pytest
-```
+`dato.valor` entrega el valor sin marca. Es una salida de emergencia, y por eso queda a la vista en el
+código.
 
 ## Sobre el aymara
 
-- Quien programa esto no habla aymara. Cada palabra llevará el libro y la página de donde sale, y
-  ninguna se dará por buena hasta que la revise un hablante.
-- Que el aymara marque la fuente de lo dicho es un hecho documentado. Usarlo para programar es una
-  propuesta nuestra.
-- Si hablas aymara y algo suena mal, abre un *issue*: es la ayuda que más necesitamos.
+- Quien programa esto no habla aymara. Cada palabra lleva el libro y la página de donde sale: están en
+  [`src/aru/datos/`](src/aru/datos/), y una prueba falla si alguna no tiene fuente.
+- Donde no encontramos una palabra publicada, el programa muestra un hueco, como `⟨azar⟩`. No inventamos.
+- Que el aymara marque la fuente de lo dicho es un hecho documentado (Hardman y otros 1973). Usarlo para
+  programar es una propuesta nuestra.
+- **Si hablas aymara y algo suena mal, abre un *issue*.** Es la ayuda que más necesitamos. Corregir una
+  palabra es cambiar una línea de datos, sin tocar el código.
 
 El razonamiento completo está en [`docs/diseno.md`](docs/diseno.md).
+
+## Contribuir
+
+```bash
+./verificar.sh                          # formato, estilo, tipos y pruebas
+uv run python scripts/mutantes.py       # mete errores a propósito y exige que las pruebas los atrapen
+```
 
 ## Licencia
 
