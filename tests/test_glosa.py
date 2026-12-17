@@ -1,8 +1,11 @@
 """El glosador dice qué es cada palabra y de dónde salió."""
 
+import unicodedata
+
 from ayuda import PALABRAS, con_palabras
 
 from aru.glosa import glosar
+from aru.ortografia import normalizar
 
 
 def glosas(plantilla):
@@ -51,3 +54,28 @@ def test_cada_palabra_del_lenguaje_trae_su_fuente():
 
 def test_glosar_sirve_aunque_el_programa_tenga_errores():
     assert glosas("{mostrar} {mostrar} (")[PALABRAS["mostrar"]]
+
+
+def test_cada_parte_sabe_donde_esta_y_que_es():
+    texto = con_palabras("Jakhu-ru 5 {guardar}wa.")
+    nombre, accion = glosar(texto)
+    assert [(texto[p.inicio : p.fin], p.clase) for p in nombre.partes] == [
+        ("Jakhu", "nombre"),
+        ("ru", "sufijo"),
+    ]
+    assert [(texto[p.inicio : p.fin], p.clase) for p in accion.partes] == [
+        (PALABRAS["guardar"], "accion"),
+        ("wa", "sufijo"),
+    ]
+
+
+def test_las_partes_estan_bien_aunque_las_tildes_vengan_sueltas():
+    texto = unicodedata.normalize("NFD", con_palabras("pä tunkani {mostrar}wa."))
+    for g in glosar(texto):
+        for p in g.partes:
+            assert normalizar(texto[p.inicio : p.fin]) == p.forma
+
+
+def test_clases():
+    g = glosar(con_palabras("tunka {vez} kunasa"))
+    assert [p.clase for x in g for p in x.partes] == ["numero", "palabra", "palabra", "sufijo"]

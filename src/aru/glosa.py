@@ -1,12 +1,26 @@
 """Explica un programa palabra por palabra: raíz, sufijos, significado y fuente."""
 
+from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Literal
 
 from .datos import DATOS, Entrada
 from .lexer import Pieza, separar
 from .morfologia import Lectura, analizar
+from .ortografia import normalizar
 
 _SI_NO = DATOS.palabras["si_no"]
+
+
+Clase = Literal["accion", "palabra", "numero", "sufijo", "nombre"]
+_CLASES: dict[str, Clase] = {
+    "acciones": "accion",
+    "palabras": "palabra",
+    "interrogativos": "palabra",
+    "sufijos": "sufijo",
+    "unidades": "numero",
+    "potencias": "numero",
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -14,6 +28,9 @@ class Parte:
     """Un trozo de la palabra. Un nombre de la persona no tiene glosa ni fuente."""
 
     forma: str
+    inicio: int
+    fin: int
+    clase: Clase = "nombre"
     glosa: str = ""
     fuente: str = ""
 
@@ -37,27 +54,41 @@ def glosar(texto: str) -> list[Glosa]:
         if p.tipo == "fin":
             continue
         if i < len(piezas) and (dos := f"{p.texto} {piezas[i].texto}") in _SI_NO.formas:
-            salida.append(Glosa(dos, p.inicio, piezas[i].fin, (_parte(dos, _SI_NO),)))
+            fin = piezas[i].fin
+            salida.append(Glosa(dos, p.inicio, fin, (_parte(dos, p.inicio, fin, _SI_NO),)))
             i += 1
             continue
-        salida.append(Glosa(p.texto, p.inicio, p.fin, _partes(p, sueltas)))
+        salida.append(Glosa(p.texto, p.inicio, p.fin, tuple(_partes(texto, p, sueltas))))
     return salida
 
 
-def _partes(p: Pieza, sueltas: set[str]) -> tuple[Parte, ...]:
+def _partes(texto: str, p: Pieza, sueltas: set[str]) -> Iterator[Parte]:
+    i = p.inicio
+    for forma, entrada in _trozos(p, sueltas):
+        while texto[i] in "-−":
+            i += 1
+        # En el texto original una letra con tilde puede ocupar dos lugares: se mide, no se supone.
+        fin = i + 1
+        while normalizar(texto[i:fin]) != forma and fin < p.fin:
+            fin += 1
+        yield _parte(forma, i, fin, entrada)
+        i = fin
+
+
+def _trozos(p: Pieza, sueltas: set[str]) -> Iterator[tuple[str, Entrada | None]]:
     if p.pegada:
         for e in DATOS.sufijos.values():
             if p.texto in e.formas:
-                return (_parte(p.texto, e),)
+                yield p.texto, e
+                return
     lectura = _elegir(p.texto, sueltas)
+    yield lectura.raiz, DATOS.buscar(lectura.raiz)
     resto = p.texto.removeprefix(lectura.raiz)
-    partes = [_parte(lectura.raiz, DATOS.buscar(lectura.raiz))]
     for e in lectura.sufijos:
         resto = resto.removeprefix("-")
         forma = max((f for f in e.formas if resto.startswith(f)), key=len)
-        partes.append(_parte(forma, e))
+        yield forma, e
         resto = resto.removeprefix(forma)
-    return tuple(partes)
 
 
 def _elegir(palabra: str, sueltas: set[str]) -> Lectura:
@@ -71,8 +102,9 @@ def _elegir(palabra: str, sueltas: set[str]) -> Lectura:
     )
 
 
-def _parte(forma: str, e: Entrada | None) -> Parte:
+def _parte(forma: str, inicio: int, fin: int, e: Entrada | None) -> Parte:
     if e is None:
-        return Parte(forma)
+        return Parte(forma, inicio, fin)
     citas = e.variantes.get(forma) or e.fuentes
-    return Parte(forma, e.glosa, DATOS.describir(citas[0]) if citas else "")
+    fuente = DATOS.describir(citas[0]) if citas else ""
+    return Parte(forma, inicio, fin, _CLASES.get(e.id.split(".")[0], "nombre"), e.glosa, fuente)

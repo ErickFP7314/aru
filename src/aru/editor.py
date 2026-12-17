@@ -2,11 +2,16 @@
 
 from typing import Any
 
-from .errores import FalloAru
+from .arbol import RESPUESTA
+from .datos import DATOS
+from .errores import Codigo, FalloAru
 from .glosa import glosar
 from .mensajes import etiqueta, explicar
 from .parser import leer
 from .revision import Aviso, revisar
+
+LIMITE = 10
+"""El límite que propone el arreglo automático."""
 
 
 def informe(texto: str) -> dict[str, Any]:
@@ -18,7 +23,14 @@ def informe(texto: str) -> dict[str, Any]:
             {
                 **_rango(texto, g.inicio, g.fin),
                 "partes": [
-                    {"forma": p.forma, "glosa": p.glosa, "fuente": p.fuente} for p in g.partes
+                    {
+                        "forma": p.forma,
+                        "clase": p.clase,
+                        "glosa": p.glosa,
+                        "fuente": p.fuente,
+                        **_rango(texto, p.inicio, p.fin),
+                    }
+                    for p in g.partes
                 ],
             }
             for g in glosar(texto)
@@ -41,6 +53,7 @@ def informe(texto: str) -> dict[str, Any]:
                 "codigo": a.codigo.value,
                 "mensaje": explicar(a.fallo),
                 "seguro": a.seguro,
+                "arreglo": _arreglo(texto, a),
                 **_rango(texto, a.inicio, a.fin),
             }
             for a in avisos
@@ -48,6 +61,34 @@ def informe(texto: str) -> dict[str, Any]:
         "guardados": guardados,
         "palabras": palabras,
     }
+
+
+def _arreglo(texto: str, a: Aviso) -> dict[str, Any] | None:
+    """Comprobar el dato y poner la repetición adentro. La persona ajusta el límite."""
+    nombre = a.fallo.datos.get("nombre")
+    if a.codigo is not Codigo.PROCEDENCIA_INSUFICIENTE or not nombre:
+        return None
+    if nombre == RESPUESTA:
+        nombre = DATOS.palabras["respuesta"].forma
+    lineas = texto.split("\n")
+    primera = texto.count("\n", 0, a.inicio)
+    sangria = lineas[primera][: _ancho(lineas[primera])]
+    ultima = primera
+    for i in range(primera + 1, len(lineas)):
+        if lineas[i].strip() and _ancho(lineas[i]) <= len(sangria):
+            break
+        if lineas[i].strip():
+            ultima = i
+    verificar = DATOS.acciones["verificar"].forma
+    nuevas = [f"{sangria}{nombre} ({nombre} < {LIMITE}) {verificar}."]
+    nuevas += [f"    {x}" if x.strip() else x for x in lineas[primera : ultima + 1]]
+    fin = sum(len(x) + 1 for x in lineas[: ultima + 1]) - 1
+    inicio = sum(len(x) + 1 for x in lineas[:primera])
+    return {**_rango(texto, inicio, fin), "texto": "\n".join(nuevas)}
+
+
+def _ancho(linea: str) -> int:
+    return len(linea) - len(linea.lstrip())
 
 
 def _rango(texto: str, inicio: int, fin: int) -> dict[str, list[int]]:
