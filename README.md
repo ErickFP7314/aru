@@ -49,7 +49,7 @@ uv run aru revisar ejemplos/condicion.aru  # avisa de los errores sin ejecutar
 uv run aru glosar ejemplos/contar.aru      # explica cada palabra, con libro y página
 ```
 
-Hay más programas en [`ejemplos/`](ejemplos/).
+Para aprender paso a paso: la [guía](docs/guia.md). Hay más programas en [`ejemplos/`](ejemplos/).
 
 ## En el editor
 

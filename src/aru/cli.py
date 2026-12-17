@@ -101,7 +101,7 @@ def _ejecutar(texto: str, traza: bool) -> None:
                     for nombre, dato in evento.entorno.items()
                     if not nombre.startswith("⟨")
                 ]
-                print(f"{_numero(texto, evento.inicio):3} │ {_linea(texto, evento.inicio)}")
+                print(f"{linea_de(texto, evento.inicio):3} │ {_linea(texto, evento.inicio)}")
                 if guardado:
                     print("    │   " + ", ".join(guardado))
 
@@ -125,7 +125,7 @@ def _revisar(texto: str, en_json: bool) -> int:
 def _glosar(texto: str) -> None:
     anterior = 0
     for g in glosar(texto):
-        numero = _numero(texto, g.inicio)
+        numero = linea_de(texto, g.inicio)
         if numero != anterior:
             print(f"{numero:3} │ {_linea(texto, g.inicio)}")
             anterior = numero
@@ -134,7 +134,8 @@ def _glosar(texto: str) -> None:
         print(f"    │   {partes}" + (f"  [{fuentes}]" if fuentes else ""))
 
 
-def _numero(texto: str, posicion: int) -> int:
+def linea_de(texto: str, posicion: int) -> int:
+    """El número de línea, desde uno."""
     return texto.count("\n", 0, posicion) + 1
 
 
@@ -150,6 +151,6 @@ def _senalar(texto: str, e: FalloAru, cuando: str = "") -> str:
     columna = max(e.inicio - comienzo - sangria, 0)
     ancho = max(min(e.fin, comienzo + len(linea)) - e.inicio, 1)
     return (
-        f"Línea {_numero(texto, e.inicio)}{cuando}: {explicar(e)}\n"
+        f"Línea {linea_de(texto, e.inicio)}{cuando}: {explicar(e)}\n"
         f"    {linea.lstrip()}\n    {' ' * columna}{'^' * ancho}"
     )
