@@ -1,6 +1,7 @@
 """Avisar antes de ejecutar."""
 
 import random
+import time
 
 from ayuda import arbol, con_palabras, correr
 from generador import programa
@@ -134,3 +135,15 @@ def _linea(texto, posicion):
 def _al_margen(texto, posicion):
     comienzo = texto.rfind("\n", 0, posicion) + 1
     return not texto[comienzo].isspace()
+
+
+def test_muchas_repeticiones_anidadas_se_revisan_rapido():
+    """Cada nivel cambia algo para la vuelta siguiente: es el peor caso para la revisión."""
+    lineas = []
+    for n in range(40):
+        lineas += ["    " * n + f"nombre{n}-ru 1 {{guardar}}.", "    " * n + "2 {vez}"]
+    lineas.append("    " * 40 + '"¿n?" {preguntar}.')
+    lineas += ["    " * n + f"nombre{n}-ru {{respuesta}} {{guardar}}." for n in range(40, 0, -1)]
+    comienzo = time.perf_counter()
+    revisar(arbol("\n".join(lineas)))
+    assert time.perf_counter() - comienzo < 5

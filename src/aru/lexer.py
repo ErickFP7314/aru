@@ -5,6 +5,7 @@ import unicodedata
 from dataclasses import dataclass
 from typing import Literal
 
+from .datos import DATOS
 from .errores import Codigo, FalloAru
 from .numerales import entero
 from .ortografia import APOSTROFOS, normalizar
@@ -16,6 +17,8 @@ _SIMBOLOS = {"×": "*", "−": "-"} | {c: c for c in "+-*=<>()"}
 _SEPARADORES = ",:¿?¡!"
 _COMILLAS = {"«": "»"} | dict.fromkeys('"“”', '"“”')
 _COMPARACION = re.compile(r"[<>=!][ \t]*=|=[ \t]*[<>]|<[ \t]*>|[≠≤≥]")
+_SUFIJOS = {f for e in DATOS.sufijos.values() for f in e.formas}
+_VEZ = DATOS.palabras["vez"].formas
 _CIFRAS = re.compile(r"[0-9]+")
 _CON_PUNTO = re.compile(r"[0-9]+(?:[.,][0-9]+)+")
 
@@ -30,7 +33,7 @@ class Pieza:
     fin: int
     valor: int = 0
     pegada: bool = False
-    """La palabra sigue sin espacio a una cifra, a un paréntesis o a un texto: `10-chixa`."""
+    """Es un sufijo que sigue sin espacio a una cifra, a un paréntesis o a un texto: `10-chixa`."""
 
 
 def separar(texto: str) -> list[Pieza]:
@@ -92,9 +95,12 @@ def _linea(texto: str, i: int, piezas: list[Pieza]) -> int:
             piezas.append(Pieza("cifra", m[0], i, m.end(), valor=entero(m[0].lstrip("0") or "0")))
             i = m.end()
         elif c == "⟨" or _es_letra(c):
-            i = _palabra(texto, i, i, pegada, piezas)
-        elif c in "-−" and pegada and i + 1 < len(texto) and _es_letra(texto[i + 1]):
-            i = _palabra(texto, i + 1, i, True, piezas)
+            i = _palabra(texto, i, pegada, piezas)
+        elif c in "-−" and pegada and _leer_palabra(texto, i + 1)[0] in _SUFIJOS:
+            # `10-chixa` lleva un sufijo; `10-jakhu` es una resta.
+            sufijo, fin = _leer_palabra(texto, i + 1)
+            piezas.append(Pieza("palabra", sufijo, i, fin, pegada=True))
+            i = fin
         elif c in _SIMBOLOS:
             piezas.append(Pieza("simbolo", _SIMBOLOS[c], i, i + 1))
             i += 1
@@ -123,17 +129,29 @@ def _texto(texto: str, i: int, piezas: list[Pieza]) -> int:
     raise FalloAru(Codigo.TEXTO_SIN_CERRAR, i, j)
 
 
-def _palabra(texto: str, i: int, inicio: int, pegada: bool, piezas: list[Pieza]) -> int:
-    if texto[i] == "⟨":
+def _palabra(texto: str, i: int, pegada: bool, piezas: list[Pieza]) -> int:
+    palabra, fin = _leer_palabra(texto, i)
+    es_sufijo = pegada and palabra in _SUFIJOS
+    if pegada and piezas[-1].tipo != "texto" and not (es_sufijo or palabra.startswith(_VEZ)):
+        # `10jakhu` no puede leerse como dos datos sueltos: quizás quiso multiplicar.
+        raise FalloAru(Codigo.PALABRA_PEGADA, i, fin, palabra=palabra)
+    piezas.append(Pieza("palabra", palabra, i, fin, pegada=es_sufijo))
+    return fin
+
+
+def _leer_palabra(texto: str, i: int) -> tuple[str, int]:
+    """La palabra normalizada que empieza en `i` y dónde termina; "" si ahí no empieza ninguna."""
+    if texto[i : i + 1] == "⟨":
         j = texto.find("⟩", i) + 1
         if j == 0 or "\n" in texto[i:j]:
             raise FalloAru(Codigo.CARACTER_DESCONOCIDO, i, i + 1, caracter="⟨")
-    else:
-        j = i + 1
-        while j < len(texto) and (_continua(texto[j]) or _guion_interno(texto, j)):
-            j += 1
-    piezas.append(Pieza("palabra", normalizar(texto[i:j]), inicio, j, pegada=pegada))
-    return j
+        return normalizar(texto[i:j]), j
+    if i >= len(texto) or not _es_letra(texto[i]):
+        return "", i
+    j = i + 1
+    while j < len(texto) and (_continua(texto[j]) or _guion_interno(texto, j)):
+        j += 1
+    return normalizar(texto[i:j]), j
 
 
 def _es_letra(c: str) -> bool:

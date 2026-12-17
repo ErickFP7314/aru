@@ -8,6 +8,9 @@
     { "open": "⟨", "close": "⟩" }
   ],
   "surroundingPairs": [["(", ")"], ["\"", "\""], ["«", "»"]],
-  "wordPattern": "[\\p{L}\\p{M}][\\p{L}\\p{M}0-9'’ʼ]*(?:-[\\p{L}\\p{M}][\\p{L}\\p{M}0-9'’ʼ]*)*|[0-9]+",
+  "wordPattern": {
+    "pattern": "[\\p{L}\\p{M}][\\p{L}\\p{M}0-9'’ʼ]*(?:-[\\p{L}\\p{M}][\\p{L}\\p{M}0-9'’ʼ]*)*|[0-9]+",
+    "flags": "u"
+  },
   "folding": { "offSide": true }
 }

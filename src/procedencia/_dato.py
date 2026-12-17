@@ -115,9 +115,17 @@ class Dato(Generic[T]):
         return bool(self.valor)
 
     def __index__(self) -> int:
-        # Python llama aquí desde range(), int() y los índices: ahí sí hace falta certeza.
-        self.exigir(Procedencia.TESTIMONIAL)
-        return operator.index(self.valor)  # type: ignore[arg-type]
+        # Python llama aquí desde range() y los índices: ahí sí hace falta certeza.
+        return operator.index(self.exigir(Procedencia.TESTIMONIAL))  # type: ignore[arg-type]
+
+    def __int__(self) -> int:
+        return int(self.exigir(Procedencia.TESTIMONIAL))  # type: ignore[call-overload, no-any-return]
+
+    def __float__(self) -> float:
+        return float(self.exigir(Procedencia.TESTIMONIAL))  # type: ignore[arg-type]
+
+    def __round__(self, decimales: int | None = None) -> Dato[Any]:
+        return self.aplicar(lambda v: round(v, decimales))  # type: ignore[call-overload]
 
     def __neg__(self) -> Dato[Any]:
         return self.aplicar(operator.neg)  # type: ignore[arg-type]
@@ -136,8 +144,12 @@ class Dato(Generic[T]):
         return f"{texto} [{self.procedencia.nombre}]"
 
     def aplicar(self, f: Callable[[T], U]) -> Dato[U]:
-        """Transforma el valor sin cambiar cómo se supo."""
-        return Dato(f(self.valor), self.procedencia)
+        """Transforma el valor y conserva cómo se supo.
+
+        Si `f` devuelve otro dato, el resultado es tan seguro como el más débil de los dos.
+        """
+        valor, otra = _abrir(f(self.valor))
+        return Dato(valor, mas_debil(self.procedencia, otra))
 
     def verificar(self, condicion: Callable[[T], object]) -> Dato[T]:
         """La única forma de subir a testimonial: comprobarlo a propósito."""

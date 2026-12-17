@@ -12,7 +12,7 @@ from .morfologia import analizar
 from .numerales import es_numeral, leer
 
 MAX_ANIDADO = 50
-MAX_OPERACIONES = 200
+MAX_OPERACIONES = 100
 COMPARACIONES = ("=", "<", ">")
 MARCA_AZAR = DATOS.acciones["azar"].forma or "⟨azar⟩"
 
@@ -37,9 +37,11 @@ def cierre(piezas: Sequence[Pieza], abre: int) -> int:
     raise FalloAru(Codigo.PARENTESIS_SIN_CERRAR, piezas[abre].inicio, piezas[abre].fin)
 
 
-def valores(piezas: Sequence[Pieza], ligados: Collection[str]) -> list[arbol.Expresion]:
+def valores(
+    piezas: Sequence[Pieza], ligados: Collection[str], padre: "_Lector | None" = None
+) -> list[arbol.Expresion]:
     """Todos los valores seguidos de una oración."""
-    lector, salida = _Lector(piezas, ligados), []
+    lector, salida = _Lector(piezas, ligados, padre), []
     while lector.actual is not None:
         salida.append(lector.suma())
     return salida
@@ -66,8 +68,13 @@ def condicion(piezas: Sequence[Pieza], ligados: Collection[str], donde: Pieza) -
     return arbol.Comparacion(izq.inicio, der.fin, op, izq, der)
 
 
-def _uno(piezas: Sequence[Pieza], ligados: Collection[str], donde: Pieza) -> arbol.Expresion:
-    todos = valores(piezas, ligados)
+def _uno(
+    piezas: Sequence[Pieza],
+    ligados: Collection[str],
+    donde: Pieza,
+    padre: "_Lector | None" = None,
+) -> arbol.Expresion:
+    todos = valores(piezas, ligados, padre)
     if not todos:
         raise FalloAru(Codigo.EXPRESION_INCOMPLETA, donde.inicio, donde.fin)
     if len(todos) > 1:
@@ -87,11 +94,14 @@ def _al_nivel_cero(piezas: Sequence[Pieza]) -> list[int]:
 class _Lector:
     """Descenso recursivo: suma, producto, factor."""
 
-    def __init__(self, piezas: Sequence[Pieza], ligados: Collection[str], anidado: int = 0) -> None:
+    def __init__(
+        self, piezas: Sequence[Pieza], ligados: Collection[str], padre: "_Lector | None" = None
+    ) -> None:
         self.piezas = piezas
         self.ligados = ligados
-        self.anidado = anidado
-        self.operaciones = 0
+        self.anidado: int = padre.anidado + 1 if padre else 0
+        # Se comparte con los paréntesis de adentro: el tope es de toda la cuenta.
+        self.gasto: list[int] = padre.gasto if padre else [0]
         self.i = 0
 
     @property
@@ -120,8 +130,8 @@ class _Lector:
         return arbol.Operacion(izq.inicio, der.fin, op, izq, der)
 
     def _gastar(self, p: Pieza) -> None:
-        self.operaciones += 1
-        if self.operaciones > MAX_OPERACIONES:
+        self.gasto[0] += 1
+        if self.gasto[0] > MAX_OPERACIONES:
             raise FalloAru(Codigo.DEMASIADO_ANIDADO, p.inicio, p.fin)
 
     def _factor(self) -> arbol.Expresion:
@@ -162,7 +172,7 @@ class _Lector:
         self.i = fin + 1
         if adentro and adentro[-1].texto == MARCA_AZAR:
             return self._azar(adentro[:-1], abre, cierra)
-        lector = _Lector(adentro, self.ligados, self.anidado + 1)
+        lector = _Lector(adentro, self.ligados, self)
         if not adentro:
             raise FalloAru(Codigo.EXPRESION_INCOMPLETA, abre.inicio, cierra.fin)
         x = lector.suma()
@@ -179,15 +189,19 @@ class _Lector:
         """`(1-ta 6-ru ⟨azar⟩)`: de 1 a 6, en cualquier orden."""
         limites: dict[str, arbol.Expresion] = {}
         tramo: list[Pieza] = []
+        nivel = 0
         for p in adentro:
-            caso = con_caso(p, "origen") or con_caso(p, "destino")
+            nivel += es_simbolo(p, "(") - es_simbolo(p, ")")
+            caso = None if nivel else con_caso(p, "origen") or con_caso(p, "destino")
             if caso is None:
                 tramo.append(p)
                 continue
             raiz, sufijo = caso
             if raiz is not None:
                 tramo.append(raiz)
-            limites[sufijo.id] = _uno(tramo, self.ligados, p)
+            if sufijo.id in limites:
+                raise FalloAru(Codigo.ARGUMENTO_SOBRANTE, tramo[0].inicio, p.fin)
+            limites[sufijo.id] = _uno(tramo, self.ligados, p, self)
             tramo = []
         for id_, falta in (("sufijos.origen", "desde"), ("sufijos.destino", "hasta")):
             if id_ not in limites:

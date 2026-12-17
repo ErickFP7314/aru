@@ -4,13 +4,13 @@ import unicodedata
 from collections.abc import Iterable
 
 APOSTROFOS = "'’‘ʼ´`′"
-_A_APOSTROFO = str.maketrans(dict.fromkeys(APOSTROFOS, "'"))
+_SIGNOS = str.maketrans(dict.fromkeys(APOSTROFOS, "'") | {"−": "-"})
 _VOCALES = str.maketrans("eoéó", "iuiu")
 
 
 def normalizar(palabra: str) -> str:
-    """Forma única de comparar: NFC, minúsculas y un solo apóstrofo."""
-    return unicodedata.normalize("NFC", palabra).translate(_A_APOSTROFO).lower()
+    """Forma única de comparar: NFC, minúsculas, un solo apóstrofo y un solo guion."""
+    return unicodedata.normalize("NFC", palabra).translate(_SIGNOS).lower()
 
 
 def sugerir(palabra: str, candidatas: Iterable[str]) -> tuple[str, str] | None:

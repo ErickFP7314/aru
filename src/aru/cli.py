@@ -47,6 +47,8 @@ def principal(argv: Sequence[str] | None = None) -> int:
             _ejecutar(texto, opciones.traza)
     except FalloAru as e:
         return _avisar(_senalar(texto, e), 1)
+    except UnicodeDecodeError:
+        return _avisar("\nLa respuesta no es un texto en UTF-8.", 1)
     except EOFError:
         return _avisar("\nEl programa se quedó esperando una respuesta.", 1)
     except KeyboardInterrupt:

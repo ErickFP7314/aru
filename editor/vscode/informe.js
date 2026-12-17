@@ -33,6 +33,48 @@ function pedirInforme(comando, texto) {
   });
 }
 
+/** Un informe por versión del documento: todos los que preguntan comparten la misma respuesta. */
+class Informes {
+  /** @param {(texto: string) => Promise<any>} pedir @param {(error: Error) => void} avisar */
+  constructor(pedir, avisar) {
+    this.pedir = pedir;
+    this.avisar = avisar;
+    this.pedidos = new Map();
+    this.fallando = false;
+  }
+
+  /** `null` si Aru no respondió. Un fallo no se guarda: la próxima vez se intenta de nuevo. */
+  de(documento) {
+    const clave = documento.uri.toString();
+    const previo = this.pedidos.get(clave);
+    if (previo?.version === documento.version) return previo.informe;
+    const pedido = { version: documento.version };
+    pedido.informe = this.pedir(documento.getText()).then(
+      (informe) => {
+        this.fallando = false;
+        return informe;
+      },
+      (error) => {
+        if (this.pedidos.get(clave) === pedido) this.pedidos.delete(clave);
+        if (!this.fallando) this.avisar(error);
+        this.fallando = true;
+        return null;
+      },
+    );
+    this.pedidos.set(clave, pedido);
+    return pedido.informe;
+  }
+
+  olvidar(documento) {
+    this.pedidos.delete(documento.uri.toString());
+  }
+
+  olvidarTodo() {
+    this.pedidos.clear();
+    this.fallando = false;
+  }
+}
+
 /** Las líneas que explican una palabra, en Markdown. */
 function explicar(palabra) {
   return palabra.partes
@@ -44,4 +86,4 @@ function explicar(palabra) {
     .join("\n\n");
 }
 
-module.exports = { AruNoResponde, explicar, pedirInforme };
+module.exports = { AruNoResponde, Informes, explicar, pedirInforme };

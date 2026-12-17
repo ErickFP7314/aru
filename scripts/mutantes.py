@@ -10,9 +10,27 @@ from pathlib import Path
 RAIZ = Path(__file__).parent.parent / "src"
 MUTANTES = [
     ("procedencia/_dato.py", "return max(procedencias", "return min(procedencias", "R1"),
-    ("procedencia/_dato.py", "mas_debil(self.procedencia, otra)", "self.procedencia", "R1"),
+    (
+        "procedencia/_dato.py",
+        "f(a, b), mas_debil(self.procedencia, otra)",
+        "f(a, b), self.procedencia",
+        "R1",
+    ),
+    (
+        "procedencia/_dato.py",
+        "Dato(valor, mas_debil(self.procedencia, otra))",
+        "Dato(valor, self.procedencia)",
+        "R1",
+    ),
+    ("procedencia/_dato.py", "llamada.apply_defaults()", "pass", "R3"),
     ("procedencia/_dato.py", "if not condicion(self.valor):", "if False:", "R2"),
-    ("procedencia/_dato.py", "self.exigir(Procedencia.TESTIMONIAL)\n", "pass\n", "R3"),
+    (
+        "procedencia/_dato.py",
+        "operator.index(self.exigir(Procedencia.TESTIMONIAL))",
+        "operator.index(self.valor)",
+        "R3",
+    ),
+    ("procedencia/_dato.py", "int(self.exigir(Procedencia.TESTIMONIAL))", "int(self.valor)", "R3"),
     ("procedencia/_dato.py", "mas_debil(previa, procedencia)", "procedencia", "envolver"),
     ("procedencia/_dato.py", "_NIVEL[self] <= _NIVEL[minimo]", "_NIVEL[self] < 2", "R3"),
     ("aru/interprete.py", "actual.verificar(lambda _: cumple)", "actual", "R2"),

@@ -2,7 +2,7 @@
 "use strict";
 
 const vscode = require("vscode");
-const { explicar, pedirInforme } = require("./informe.js");
+const { Informes, explicar, pedirInforme } = require("./informe.js");
 
 const ESPERA_MS = 250;
 const TIPOS = ["aruAccion", "aruPalabra", "aruSufijo", "aruNumero", "aruNombre"];
@@ -18,48 +18,15 @@ const LEYENDA = new vscode.SemanticTokensLegend(TIPOS);
 const comando = () => vscode.workspace.getConfiguration("aru").get("comando", ["aru"]);
 const rango = ({ desde, hasta }) => new vscode.Range(...desde, ...hasta);
 
-class Informes {
-  /** Un informe por versión del documento: todos los que preguntan comparten la misma respuesta. */
-  constructor() {
-    this.pedidos = new Map();
-    this.avisado = false;
-  }
-
-  de(documento) {
-    const clave = documento.uri.toString();
-    const previo = this.pedidos.get(clave);
-    if (previo?.version === documento.version) return previo.informe;
-    const informe = pedirInforme(comando(), documento.getText()).then(
-      (x) => {
-        this.avisado = false;
-        return x;
-      },
-      (error) => {
-        this.avisar(error);
-        return null;
-      },
-    );
-    this.pedidos.set(clave, { version: documento.version, informe });
-    return informe;
-  }
-
-  /** Una sola vez, no en cada tecla. */
-  async avisar(error) {
-    if (this.avisado) return;
-    this.avisado = true;
-    const ajustes = "Abrir ajustes";
-    if ((await vscode.window.showErrorMessage(`Aru: ${error.message}`, ajustes)) === ajustes) {
-      vscode.commands.executeCommand("workbench.action.openSettings", "aru.comando");
-    }
-  }
-
-  olvidar(documento) {
-    this.pedidos.delete(documento.uri.toString());
+async function avisar(error) {
+  const ajustes = "Abrir ajustes";
+  if ((await vscode.window.showErrorMessage(`Aru: ${error.message}`, ajustes)) === ajustes) {
+    vscode.commands.executeCommand("workbench.action.openSettings", "aru.comando");
   }
 }
 
 function activate(contexto) {
-  const informes = new Informes();
+  const informes = new Informes((texto) => pedirInforme(comando(), texto), avisar);
   const diagnosticos = vscode.languages.createDiagnosticCollection("aru");
   const cambio = new vscode.EventEmitter();
   const relojes = new Map();
@@ -68,8 +35,9 @@ function activate(contexto) {
     if (documento.languageId !== "aru") return;
     const version = documento.version;
     const informe = await informes.de(documento);
-    if (!informe || documento.isClosed || documento.version !== version) return;
-    diagnosticos.set(documento.uri, informe.avisos.map(diagnostico));
+    if (documento.isClosed || documento.version !== version) return;
+    // Sin informe no se sabe nada: un subrayado viejo haría creer que se revisó.
+    diagnosticos.set(documento.uri, (informe?.avisos ?? []).map(diagnostico));
     cambio.fire();
   }
 
@@ -98,8 +66,7 @@ function activate(contexto) {
     }),
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (!e.affectsConfiguration("aru.comando")) return;
-      informes.pedidos.clear();
-      informes.avisado = false;
+      informes.olvidarTodo();
       vscode.workspace.textDocuments.forEach(revisar);
     }),
     vscode.languages.registerHoverProvider(aru, {

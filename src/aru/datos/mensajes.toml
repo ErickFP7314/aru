@@ -13,6 +13,7 @@ comparacion_desconocida = "No conozco «{signo}». Solo comparo con =, < o >."
 comparacion_desconocida_doble = "Para comparar si son iguales basta un solo =."
 texto_sin_cerrar = "Falta cerrar las comillas de este texto."
 numero_con_punto = "No entiendo «{numero}». Solo uso números enteros, sin puntos ni comas."
+palabra_pegada = "Separa «{palabra}» de lo que va antes. Para multiplicar, usa ×."
 sangria_inconsistente = "Esta línea no está alineada con ninguna de las anteriores. Revisa los espacios del comienzo."
 
 sangria_inesperada = "Esta línea está más adentro, pero la anterior no abre ningún bloque. Quita los espacios del comienzo."

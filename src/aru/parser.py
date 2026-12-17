@@ -160,7 +160,9 @@ class _Lector:
             if not es_numero or p.tipo != "palabra" or p.texto in self.ligados:
                 continue
             for lectura in analizar(p.texto)[1:]:
-                if lectura.sufijos[0] is DATOS.sufijos["plural"]:
+                # Con un sufijo de caso no se está contando: es el destino de un dato.
+                contado = all(s.clase != "caso" for s in lectura.sufijos)
+                if contado and lectura.sufijos[0] is DATOS.sufijos["plural"]:
                     raise FalloAru(
                         Codigo.PLURAL_TRAS_NUMERAL,
                         p.inicio,
@@ -195,8 +197,15 @@ class _Lector:
         candidatos, nivel = [], 0
         for i, p in enumerate(resto):
             nivel += es_simbolo(p, "(") - es_simbolo(p, ")")
-            vecinos = resto[max(i - 1, 0) : i] + resto[i + 1 : i + 2]
-            if nivel or p.pegada or any(es_simbolo(v, *"+-*=<>") for v in vecinos):
+            antes = resto[i - 1] if i else None
+            despues = resto[i + 1] if i + 1 < len(resto) else None
+            # En `jakhuru -5 imaña` el signo es del 5, salvo que `jakhuru` ya sea un nombre.
+            en_cuenta = (
+                es_simbolo(antes, *"+-*=<>")
+                or es_simbolo(despues, *"+*=<>")
+                or (es_simbolo(despues, "-") and p.texto in self.ligados)
+            )
+            if nivel or p.pegada or en_cuenta:
                 continue
             caso = con_caso(p, "destino")
             if caso and caso[0]:
@@ -216,7 +225,8 @@ class _Lector:
             return candidatos[0]
         for p in resto:
             base = p.texto.removesuffix(_RU)
-            if p.tipo == "palabra" and base != p.texto and len(base) > 2:
+            util = base != p.texto and len(base) > 2 and not base.endswith("-")
+            if p.tipo == "palabra" and util:
                 raise _falta("destino", p, sugerencia=f"{base}-{_RU}")
         raise _falta("destino", accion)
 
