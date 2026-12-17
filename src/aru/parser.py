@@ -9,7 +9,7 @@ from .datos import DATOS
 from .errores import Codigo, FalloAru
 from .expresiones import MAX_ANIDADO, cierre, con_caso, condicion, es_simbolo, nombre, valores
 from .lexer import Pieza, separar
-from .morfologia import analizar
+from .morfologia import analizar, unir
 from .numerales import es_numeral
 from .ortografia import sugerir
 
@@ -115,13 +115,29 @@ class _Lector:
             comparacion = condicion(sin_marca, self.ligados, ultima)
             entonces = self._bloque(o, obligatorio=True)
             return arbol.Si(inicio, fin, comparacion, entonces, self._si_no())
-        raise self._sin_accion(ultima)
+        raise self._sin_accion(o)
 
-    def _sin_accion(self, ultima: Pieza) -> FalloAru:
+    def _sin_accion(self, o: Sequence[Pieza]) -> FalloAru:
+        ultima = o[-1]
+        if len(o) > 2 and o[0].tipo == "palabra" and es_simbolo(o[1], "="):
+            valor = self.texto[o[2].inicio : ultima.fin]
+            if not (es_numeral(o[0].texto) or DATOS.buscar(o[0].texto)):
+                return FalloAru(
+                    Codigo.FALTA_ACCION,
+                    o[0].inicio,
+                    ultima.fin,
+                    motivo="igual",
+                    destino=unir(o[0].texto, _RU),
+                    valor=valor,
+                )
         conocida = ultima.texto in self.ligados or DATOS.buscar(ultima.texto)
         if ultima.tipo != "palabra" or conocida or es_numeral(ultima.texto):
             return FalloAru(Codigo.FALTA_ACCION, ultima.inicio, ultima.fin)
         datos = {"palabra": ultima.texto}
+        for e in DATOS.acciones.values():
+            if e.forma and ultima.texto == e.glosa:
+                datos |= {"sugerencia": e.forma, "motivo": "castellano"}
+                return FalloAru(Codigo.ACCION_DESCONOCIDA, ultima.inicio, ultima.fin, **datos)
         candidatas = [f for e in DATOS.acciones.values() for f in e.formas]
         if parecida := sugerir(ultima.texto, [*candidatas, *_VEZ]):
             datos |= {"sugerencia": parecida[0], "motivo": parecida[1]}

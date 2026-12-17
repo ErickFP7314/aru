@@ -10,6 +10,7 @@ from .arbol import RESPUESTA
 from .datos import DATOS
 from .errores import Codigo, FalloAru
 from .expresiones import MARCA_AZAR
+from .ortografia import APOSTROFOS
 
 _CRUDOS = tomllib.loads(
     (Path(__file__).parent / "datos" / "mensajes.toml").read_text("utf-8"),
@@ -40,6 +41,10 @@ def _detalles(e: FalloAru) -> list[str]:
         detalles.append("sugerencia")
     if e.codigo is Codigo.PROCEDENCIA_INSUFICIENTE:
         detalles.append(str(d["procedencia"]))
+    if d.get("caracter") in tuple(APOSTROFOS):
+        detalles.append("comilla")
+    if d.get("signo") == "==":
+        detalles.append("doble")
     if d.get("nombre") == RESPUESTA:
         detalles.append("respuesta")
     return detalles

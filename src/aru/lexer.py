@@ -13,8 +13,9 @@ Tipo = Literal["palabra", "cifra", "texto", "simbolo", "fin", "abre", "cierra"]
 
 ANCHO_TABULACION = 4
 _SIMBOLOS = {"×": "*", "−": "-"} | {c: c for c in "+-*=<>()"}
-_SEPARADORES = ",;:¿?¡!"
+_SEPARADORES = ",:¿?¡!"
 _COMILLAS = {"«": "»"} | dict.fromkeys('"“”', '"“”')
+_COMPARACION = re.compile(r"[<>=!][ \t]*=|=[ \t]*[<>]|<[ \t]*>|[≠≤≥]")
 _CIFRAS = re.compile(r"[0-9]+")
 _CON_PUNTO = re.compile(r"[0-9]+(?:[.,][0-9]+)+")
 
@@ -71,12 +72,16 @@ def _linea(texto: str, i: int, piezas: list[Pieza]) -> int:
         if c == "\n":
             _terminar(piezas, i, i + 1)
             return i + 1
+        if raro := _COMPARACION.match(texto, i):
+            # Antes de ignorar un `!`: leer `!=` como `=` diría lo contrario.
+            signo = "".join(raro[0].split())
+            raise FalloAru(Codigo.COMPARACION_DESCONOCIDA, i, raro.end(), signo=signo)
         if c.isspace() or c in _SEPARADORES:
             i += 1
         elif texto.startswith("--", i):
             while i < len(texto) and texto[i] != "\n":
                 i += 1
-        elif c == ".":
+        elif c in ".;":
             _terminar(piezas, i, i + 1)
             i += 1
         elif c in _COMILLAS:

@@ -11,6 +11,7 @@ class Codigo(StrEnum):
     CARACTER_DESCONOCIDO = auto()
     TEXTO_SIN_CERRAR = auto()
     NUMERO_CON_PUNTO = auto()
+    COMPARACION_DESCONOCIDA = auto()
     SANGRIA_INCONSISTENTE = auto()
     # Al armar las oraciones
     SANGRIA_INESPERADA = auto()

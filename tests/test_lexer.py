@@ -117,3 +117,22 @@ def test_caracter_desconocido():
 
 def test_una_cifra_enorme_no_rompe_el_lector():
     assert separar("9" * 10_000)[0].valor > 2**53
+
+
+@pytest.mark.parametrize("signo", ["!=", "<=", ">=", "==", "<>", "=<", "≠", "≤", "≥", "! ="])
+def test_una_comparacion_que_no_existe_nunca_se_lee_como_otra(signo):
+    """`!=` ignorando el `!` sería `=`: justo lo contrario de lo que se quiso decir."""
+    e = falla(f"1 {signo} 2")
+    assert (e.codigo, e.datos["signo"]) == (Codigo.COMPARACION_DESCONOCIDA, signo.replace(" ", ""))
+
+
+def test_el_punto_y_coma_separa_oraciones():
+    assert tipos("1; 2") == ["cifra", "fin", "cifra", "fin"]
+
+
+def test_exclamar_sigue_siendo_libre():
+    assert textos("¡jallalla! 5") == ["jallalla", "5"]
+
+
+def test_una_exclamacion_al_final_de_la_linea_no_se_junta_con_la_siguiente():
+    assert falla("1 !\n= 2 @").codigo is Codigo.CARACTER_DESCONOCIDO

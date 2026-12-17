@@ -34,6 +34,12 @@ def test_los_mensajes_son_cortos_y_sin_jerga(clave):
     ("plantilla", "trozo"),
     [
         ("jakhu @", "«@»"),
+        ("1 != 2-{si}", "=, < o >"),
+        ("1 == 2-{si}", "un solo ="),
+        ("'hola' {mostrar}.", "comillas dobles"),
+        ("jakhu = 5", "jakhuru 5 " + PALABRAS["guardar"]),
+        ('"hola" mostrar', PALABRAS["mostrar"]),
+        ("10 verificar", PALABRAS["verificar"]),
         ('"hola', "comillas"),
         ("3.5 {mostrar}.", "«3.5»"),
         ("1\n    2\n  3", "alineada"),

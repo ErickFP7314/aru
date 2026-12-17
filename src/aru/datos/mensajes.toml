@@ -8,6 +8,9 @@ supuesto = "supuesto"
 
 [errores]
 caracter_desconocido = "No conozco el signo «{caracter}». Bórralo o ponlo dentro de un texto entre comillas."
+caracter_desconocido_comilla = "Los textos van entre comillas dobles: \"así\"."
+comparacion_desconocida = "No conozco «{signo}». Solo comparo con =, < o >."
+comparacion_desconocida_doble = "Para comparar si son iguales basta un solo =."
 texto_sin_cerrar = "Falta cerrar las comillas de este texto."
 numero_con_punto = "No entiendo «{numero}». Solo uso números enteros, sin puntos ni comas."
 sangria_inconsistente = "Esta línea no está alineada con ninguna de las anteriores. Revisa los espacios del comienzo."
@@ -18,9 +21,11 @@ bloque_en_linea = "«{palabra}» va al final de su línea. Lo que sigue se escri
 si_no_suelto = "«{si_no}» va justo después del bloque de una condición, y a su misma altura."
 
 falta_accion = "Falta decir qué hacer. La acción va al final: por ejemplo, {mostrar}."
+falta_accion_igual = "Para guardar un dato, di dónde y pon la acción al final: {destino} {valor} {guardar}."
 accion_desconocida = "No conozco la acción «{palabra}»."
 accion_desconocida_parecida = "No conozco «{palabra}». ¿Quisiste escribir {sugerencia}?"
 accion_desconocida_vocal = "No conozco «{palabra}». El aymara se escribe con a, i, u: ¿quisiste escribir {sugerencia}?"
+accion_desconocida_castellano = "«{palabra}» en Aru se dice {sugerencia}."
 accion_no_final = "La acción va al final de la oración: pon {accion} después de lo demás."
 
 falta_argumento = "Aquí falta algo: {falta}."

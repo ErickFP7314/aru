@@ -190,3 +190,20 @@ def test_lo_muy_anidado_o_largo_se_rechaza_sin_romper_python():
     assert falla("(" * 5_000 + "1" + ")" * 5_000 + " {mostrar}.").codigo is C.DEMASIADO_ANIDADO
     assert falla("- " * 1_000 + "1 {mostrar}.").codigo is C.DEMASIADO_ANIDADO
     assert falla("1" + " + 1" * 5_000 + " {mostrar}.").codigo is C.DEMASIADO_ANIDADO
+
+
+def test_quien_escribe_en_castellano_recibe_la_palabra():
+    e = falla('"hola" mostrar')
+    assert (e.datos["sugerencia"], e.datos["motivo"]) == (PALABRAS["mostrar"], "castellano")
+
+
+def test_quien_guarda_con_un_igual_recibe_la_forma_correcta():
+    assert falla("jakhu = 5").datos["motivo"] == "igual"
+    assert "motivo" not in falla("1 = 5").datos
+    assert "motivo" not in falla("jakhu < 5").datos
+
+
+def test_la_forma_sugerida_siempre_funciona():
+    for nombre in ("jakhu", "total", "x", "aru"):
+        destino = falla(f"{nombre} = 5").datos["destino"]
+        assert una(f"{destino} 5 {{guardar}}.") == ("guardar", nombre, 5)

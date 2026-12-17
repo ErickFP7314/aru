@@ -29,6 +29,11 @@ def analizar(palabra: str) -> list[Lectura]:
     return [Lectura(palabra), *_separadas(palabra, (), len(CLASES))]
 
 
+def unir(raiz: str, sufijo: str) -> str:
+    """La palabra con su sufijo, con guion solo si hace falta para que se vuelva a separar."""
+    return raiz + sufijo if _parece_raiz(raiz) else f"{raiz}-{sufijo}"
+
+
 def _separadas(resto: str, sufijos: tuple[Entrada, ...], tope: int) -> list[Lectura]:
     lecturas = []
     for forma, entrada in _SUFIJOS:
