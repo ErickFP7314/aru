@@ -10,6 +10,7 @@ from ._dato import (
     exige,
     mas_debil,
     supuesto,
+    texto,
     vivido,
 )
 
@@ -23,5 +24,6 @@ __all__ = [
     "exige",
     "mas_debil",
     "supuesto",
+    "texto",
     "vivido",
 ]

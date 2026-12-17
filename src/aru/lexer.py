@@ -23,6 +23,8 @@ _FILA_DE_SUFIJOS = re.compile("(?:" + "|".join(sorted(_SUFIJOS, key=len, reverse
 _ABRE = re.compile(r"[¿¡]+(?=[^\W\d_]|[\"“«⟨0-9(])")
 _CIERRA = re.compile(r"(?<=[^\W\d_])[?!]+(?=[\s.,;:?!]|$)")
 _DOS_PUNTOS = re.compile(r":(?=[ \t]*(?:--.*)?(?:\r?\n|$))")
+_FIN_DE_ORACION = re.compile(r"[ \t]*(?:[.;\r\n]|--|$)")
+_DECIMAL_SIN_CERO = re.compile(r"(?:(?<=[\s(+*×<>=−-])|^)[.,][0-9]+")
 _CIFRAS = re.compile(r"[0-9]+")
 _CON_PUNTO = re.compile(r"[0-9]+(?:[.,][0-9]+)+")
 
@@ -73,6 +75,7 @@ def _comienzo_de_linea(texto: str, i: int, columnas: list[int], piezas: list[Pie
 
 def _linea(texto: str, i: int, piezas: list[Pieza]) -> int:
     """Lee hasta pasar el fin de línea."""
+    exclamando = False  # hubo un «¡» que todavía no se cerró
     while i < len(texto):
         c = texto[i]
         pegada = bool(piezas) and piezas[-1].fin == i and _admite_pegada(piezas[-1])
@@ -83,9 +86,20 @@ def _linea(texto: str, i: int, piezas: list[Pieza]) -> int:
             # Antes de ignorar un `!`: leer `!=` como `=` diría lo contrario.
             signo = "".join(raro[0].split())
             raise FalloAru(Codigo.COMPARACION_DESCONOCIDA, i, raro.end(), signo=signo)
+        if m := _DECIMAL_SIN_CERO.match(texto, i):
+            raise FalloAru(Codigo.NUMERO_CON_PUNTO, i, m.end(), numero=m[0])
         if c.isspace():
             i += 1
-        elif m := _ABRE.match(texto, i) or _CIERRA.match(texto, i) or _DOS_PUNTOS.match(texto, i):
+        elif m := _ABRE.match(texto, i):
+            exclamando = "¡" in m[0]
+            i = m.end()
+        elif (m := _CIERRA.match(texto, i)) and (
+            # `jakhu! + 1` podría ser un factorial: solo se acepta lo que de verdad exclama.
+            "!" not in m[0] or exclamando or _FIN_DE_ORACION.match(texto, m.end())
+        ):
+            exclamando = False
+            i = m.end()
+        elif m := _DOS_PUNTOS.match(texto, i):
             i = m.end()
         elif c == ",":
             piezas.append(Pieza("coma", "", i, i + 1))
@@ -114,8 +128,14 @@ def _linea(texto: str, i: int, piezas: list[Pieza]) -> int:
             piezas.append(Pieza("simbolo", _SIMBOLOS[c], i, i + 1))
             i += 1
         else:
-            raise FalloAru(Codigo.CARACTER_DESCONOCIDO, i, i + 1, caracter=c)
+            raise _desconocido(c, i)
     return i
+
+
+def _desconocido(c: str, i: int) -> FalloAru:
+    # Un signo invisible, como los que se cuelan al copiar de una página, no se puede nombrar.
+    motivo = {"motivo": "invisible"} if unicodedata.category(c)[0] == "C" else {"caracter": c}
+    return FalloAru(Codigo.CARACTER_DESCONOCIDO, i, i + 1, **motivo)
 
 
 def _admite_pegada(p: Pieza) -> bool:
@@ -137,6 +157,8 @@ def _texto(texto: str, i: int, piezas: list[Pieza]) -> int:
             contenido = unicodedata.normalize("NFC", texto[i + 1 : j])
             piezas.append(Pieza("texto", contenido, i, j + 1))
             return j + 1
+        if unicodedata.category(texto[j]) == "Cc" and texto[j] not in "\t\r":
+            raise _desconocido(texto[j], j)
         j += 1
     raise FalloAru(Codigo.TEXTO_SIN_CERRAR, i, j)
 

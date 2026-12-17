@@ -1,7 +1,10 @@
 """Revisa un programa sin ejecutarlo: sigue cómo se sabe cada dato por todos los caminos posibles.
 
 De cada nombre se guarda el conjunto de procedencias que podría tener en ese punto. Donde dos
-caminos se juntan, los conjuntos se unen. Un aviso es **seguro** si falla en todos los caminos.
+caminos se juntan, los conjuntos se unen.
+
+Un aviso es **seguro** si, cada vez que el programa llega a esa línea, falla. Que llegue o no puede
+depender de una condición: eso no se adivina.
 """
 
 from collections.abc import Iterator

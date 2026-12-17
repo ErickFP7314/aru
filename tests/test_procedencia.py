@@ -1,6 +1,7 @@
 """La biblioteca `procedencia`: cada dato sabe cómo se supo."""
 
 import itertools
+import sys
 
 import pytest
 
@@ -13,6 +14,7 @@ from procedencia import (
     exige,
     mas_debil,
     supuesto,
+    texto,
     vivido,
 )
 
@@ -241,3 +243,24 @@ def test_exige_informa_los_argumentos_que_faltan_como_python():
 
     with pytest.raises(TypeError, match="total"):
         cobrar()
+
+
+def test_un_texto_armado_con_mas_no_pierde_la_marca():
+    assert par("/tmp/" + contado("x") + "/a") == ("/tmp/x/a", N)
+
+
+@pytest.mark.skipif(sys.version_info < (3, 14), reason="las plantillas t-string son de Python 3.14")
+def test_una_plantilla_conserva_la_procedencia_de_lo_que_lleva_adentro():
+    def armar(codigo, **datos):
+        return texto(eval(codigo, datos))
+
+    assert par(armar("t'hola {n}'", n=contado("Ana"))) == ("hola Ana", N)
+    assert par(armar("t'{a:.1f} y {b!r}'", a=vivido(2.55), b="x")) == ("2.5 y 'x'", T)
+    assert par(armar("t'{a}{b}'", a=contado(1), b=supuesto(2))) == ("12", S)
+    assert par(armar("t'fijo'")) == ("fijo", T)
+
+
+def test_texto_rechaza_un_fstring():
+    """Un f-string ya perdió la marca cuando llega: aceptarlo sería mentir."""
+    with pytest.raises(TypeError, match="plantilla"):
+        texto(f"hola {contado('Ana')}")

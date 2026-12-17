@@ -9,6 +9,7 @@ aru glosar programa.aru     explica cada palabra y dice de dónde salió
 import argparse
 import io
 import json
+import os
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -25,6 +26,17 @@ ORDENES = ("ejecutar", "revisar", "glosar")
 
 
 def principal(argv: Sequence[str] | None = None) -> int:
+    try:
+        codigo = _principal(argv)
+        sys.stdout.flush()
+        return codigo
+    except BrokenPipeError:
+        # Quien leía la salida se fue, como en `aru programa.aru | head`. No es un error.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 0
+
+
+def _principal(argv: Sequence[str] | None) -> int:
     for flujo in (sys.stdout, sys.stderr):
         if isinstance(flujo, io.TextIOWrapper):
             flujo.reconfigure(encoding="utf-8")

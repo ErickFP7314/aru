@@ -11,7 +11,7 @@ language will not let you rely on one that nobody checked.
 
 **Status: experimental.** It runs, but no Aymara word has been reviewed by speakers yet.
 
-```
+```aru
 "How many times?" jiskt'aña.        -- ask
 jakhuru jaysawi imaña.              -- store the answer in jakhu; -ru marks the destination
 jakhu (jakhu < 10) uñakipaña.       -- verify it: from here on, it is yours
@@ -21,7 +21,28 @@ jan ukhamächixa                     -- if it is not so
     "That number won't do." uñacht'ayaña.
 ```
 
-Remove the verification and Aru stops, because the number came from someone else and nobody checked it.
+If you answer 2, it shows:
+
+```
+jallalla
+jallalla
+```
+
+Skip the verification and Aru stops, because the number came from someone else and nobody checked it:
+
+```aru
+"How many times?" jiskt'aña.
+jaysawi kuti
+    "jallalla" uñacht'ayaña.
+```
+
+If you answer 2, it stops:
+
+```
+Línea 2: Este número lo dijo alguien de afuera y nadie lo comprobó. Usa uñakipaña antes de repetir.
+```
+
+("Line 2: someone outside gave this number and nobody checked it. Use *uñakipaña* before repeating.")
 
 ## The same idea in plain Python
 

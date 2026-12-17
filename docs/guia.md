@@ -121,7 +121,9 @@ Si respondes 4, muestra:
 5 [dato recibido]
 ```
 
-También puedes responder con un número en aymara, como *tunka payani*.
+También puedes responder con un número en aymara, como *tunka payani*. Si la respuesta se puede leer como
+número, Aru la guarda como número. Tiene un costo que conocemos: quien responda *Maya* como nombre verá un 1, y
+`007` se guarda como 7.
 
 ## 4. Decidir
 

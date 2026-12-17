@@ -61,9 +61,10 @@ programar es una propuesta de diseño, y quienes hablan aymara tienen la última
 - **`==` devuelve un dato, no un `bool`**, para que la comparación también recuerde su procedencia. Por
   eso un dato no puede ser clave de un diccionario.
 
-- **Avisar antes de ejecutar.** `aru revisar` sigue cada dato por todos los caminos del programa. Distingue
-  lo que falla seguro de lo que falla según lo que pase antes. Las pruebas comparan 2.000 programas al
-  azar: todo error de procedencia que ocurre fue avisado.
+- **Avisar antes de ejecutar.** `aru revisar` sigue cada dato por todos los caminos del programa. Distingue la
+  línea que falla siempre que se llega a ella de la que falla según lo que pase antes. No dice si el programa
+  va a llegar: eso depende de las respuestas. Las pruebas comparan 2.000 programas al azar: todo error de
+  procedencia que ocurre fue avisado.
 
 ## Forma de un programa
 

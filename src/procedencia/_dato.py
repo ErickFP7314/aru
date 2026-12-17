@@ -186,6 +186,26 @@ def supuesto(x: T | Dato[T]) -> Dato[T]:
     return _envolver(x, Procedencia.SUPUESTO)
 
 
+def texto(plantilla: Any) -> Dato[str]:
+    """Arma un texto desde una plantilla `t"…"` sin perder cómo se supo lo que lleva adentro.
+
+    Un f-string no sirve: cuando llega aquí ya es un texto común. Las plantillas son de Python 3.14.
+    """
+    if not hasattr(plantilla, "interpolations"):
+        raise TypeError('texto() necesita una plantilla t"…": un f-string ya perdió la marca')
+    partes: list[str] = []
+    procedencias = [Procedencia.TESTIMONIAL]
+    for parte in plantilla:
+        if isinstance(parte, str):
+            partes.append(parte)
+            continue
+        valor, procedencia = _abrir(parte.value)
+        convertir = {"r": repr, "s": str, "a": ascii}.get(parte.conversion)
+        partes.append(format(convertir(valor) if convertir else valor, parte.format_spec))
+        procedencias.append(procedencia)
+    return Dato("".join(partes), mas_debil(*procedencias))
+
+
 def _envolver(x: T | Dato[T], procedencia: Procedencia) -> Dato[T]:
     valor, previa = _abrir(x)
     return Dato(valor, mas_debil(previa, procedencia))

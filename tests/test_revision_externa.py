@@ -1,6 +1,8 @@
 """Fallos que encontró una revisión independiente el 2026-12-17. Cada uno tuvo su programa."""
 
 import io
+import subprocess
+import sys
 import time
 import unicodedata
 
@@ -14,6 +16,7 @@ from aru.editor import informe
 from aru.errores import Codigo as C
 from aru.glosa import glosar
 from aru.lexer import separar
+from aru.mensajes import explicar
 from aru.revision import revisar
 from procedencia import Procedencia, ProcedenciaInsuficiente, contado, supuesto, vivido
 
@@ -258,3 +261,50 @@ def test_una_respuesta_por_tuberia_se_lee_en_utf8(tmp_path, monkeypatch, capsys)
     monkeypatch.setattr("sys.stdin", entrada)
     assert principal([str(programa)]) == 0
     assert "Ñañu [dato recibido]" in capsys.readouterr().out
+
+
+# --- Tercera ronda ---
+
+
+@pytest.mark.parametrize("decimal", [".5", ",5", "(.5)", "1 + .5", "3 ,5"])
+def test_un_decimal_sin_cero_tampoco_se_lee_como_entero(decimal):
+    assert falla(decimal + " {mostrar}.").codigo is C.NUMERO_CON_PUNTO
+
+
+def test_una_coma_pegada_al_dato_siguiente_si_separa():
+    assert primera('"a",5 {mostrar}.') == ["a", 5]
+
+
+@pytest.mark.parametrize("cuenta", ["jakhu!", "jakhu! + 1", "kimsa!"])
+def test_un_factorial_no_se_lee_como_el_numero_solo(cuenta):
+    e = falla("jakhuru 3 {guardar}.\n" + cuenta + " {mostrar}.")
+    assert e.codigo is C.CARACTER_DESCONOCIDO
+
+
+def test_exclamar_se_acepta_si_se_abrio_o_si_termina():
+    assert una("5 {mostrar}!") == ("mostrar", 5)
+    assert una("¡5 {mostrar}!") == ("mostrar", 5)
+    assert una("kunasa? {preguntar}.")[2] == ("?", "kunasa?")
+
+
+def test_cortar_la_salida_no_muestra_un_error_de_python(tmp_path):
+    programa = tmp_path / "x.aru"
+    programa.write_text(con_palabras("5000 {vez}\n    1 {mostrar}."), "utf-8")
+    r = subprocess.run(
+        f'"{sys.executable}" -m aru "{programa}" | head -1',
+        shell=True,
+        capture_output=True,
+        text=True,
+    )
+    assert (r.stdout, r.stderr) == ("1\n", "")
+
+
+@pytest.mark.parametrize("control", ["\0", "\x1b[31m", "\a"])
+def test_un_texto_no_lleva_signos_invisibles_de_control(control):
+    e = falla(f'"a{control}b" {{preguntar}}.')
+    assert e.codigo is C.CARACTER_DESCONOCIDO
+    assert control[0] not in explicar(e)
+
+
+def test_un_texto_si_puede_llevar_tabulaciones_y_emojis():
+    assert primera('"a\tb 🎲" {mostrar}.') == ["a\tb 🎲"]

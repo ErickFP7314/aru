@@ -12,7 +12,7 @@ confiar en uno que nadie comprobó.
 
 ## Un programa
 
-```
+```aru
 "¿Cuántas veces?" jiskt'aña.
 jakhuru jaysawi imaña.
 jakhu (jakhu < 10) uñakipaña.
@@ -20,6 +20,13 @@ jakhu (jakhu < 10) uñakipaña.
         "jallalla" uñacht'ayaña.
 jan ukhamächixa
     "Ese número no sirve." uñacht'ayaña.
+```
+
+Si respondes 2, muestra:
+
+```
+jallalla
+jallalla
 ```
 
 | Línea | Qué dice |
@@ -30,12 +37,18 @@ jan ukhamächixa
 | 4 y 5 | Lo repite esa cantidad de veces. *Kuti* es "vez". |
 | 6 y 7 | "Si no es así", avisa. |
 
-Si borras la línea 3, Aru se detiene y lo explica:
+Si te saltas la comprobación, Aru se detiene y lo explica:
+
+```aru
+"¿Cuántas veces?" jiskt'aña.
+jaysawi kuti
+    "jallalla" uñacht'ayaña.
+```
+
+Si respondes 2, se detiene:
 
 ```
-Línea 3: Este número lo dijo alguien de afuera y nadie lo comprobó. Usa uñakipaña antes de repetir.
-    jakhu kuti
-    ^^^^^^^^^^
+Línea 2: Este número lo dijo alguien de afuera y nadie lo comprobó. Usa uñakipaña antes de repetir.
 ```
 
 ## Probarlo

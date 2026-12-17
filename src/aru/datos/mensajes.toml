@@ -8,6 +8,7 @@ supuesto = "supuesto"
 
 [errores]
 caracter_desconocido = "No conozco el signo «{caracter}». Bórralo o ponlo dentro de un texto entre comillas."
+caracter_desconocido_invisible = "Aquí hay un signo invisible. Borra esa parte y escríbela de nuevo."
 caracter_desconocido_comilla = "Los textos van entre comillas dobles: \"así\"."
 comparacion_desconocida = "No conozco «{signo}». Solo comparo con =, < o >."
 comparacion_desconocida_doble = "Para comparar si son iguales basta un solo =."

@@ -55,6 +55,24 @@ Dato(valor=43, procedencia=<Procedencia.NO_TESTIMONIAL: 'no_testimonial'>)
 
 ```
 
+**Armar textos.** Con `+`, la marca se conserva. Con un f-string se pierde, porque lo que sale es un texto común:
+
+```python
+>>> "/tmp/" + contado("informe")
+Dato(valor='/tmp/informe', procedencia=<Procedencia.NO_TESTIMONIAL: 'no_testimonial'>)
+>>> f"/tmp/{contado('informe')}"
+'/tmp/informe [no testimonial]'
+
+```
+
+Desde Python 3.14 hay plantillas `t"…"`, que todavía recuerdan sus partes. `texto()` las arma sin perder nada:
+
+```python
+from procedencia import contado, texto
+
+carpeta = texto(t"/tmp/{contado('informe')}/copia")  # no testimonial
+```
+
 **Verificar y avisar.** `VerificacionFallida` es un `ValueError`.
 
 ```python
@@ -88,6 +106,8 @@ cada aparición es un lugar donde alguien decidió confiar.
 - **Solo conoce lo que marcaste.** Un dato que entra sin `contado()` cuenta como propio del programa.
 - **Un `if` pierde la pista.** Si guardas `"sí"` o `"no"` según un dato recibido, ese texto sale sin marca. Es una
   decisión, no un descuido: seguir también las decisiones marcaría casi todo.
+- **Un f-string, `str()` o `%` pierden la pista.** El resultado lleva la marca escrita, pero es un texto común y
+  `@exige()` lo acepta. Usa `+` o `texto()`.
 - **`and`, `or`, `not` y `a < b < c` también pierden la pista**, porque Python decide ahí mismo. Para juntar dos
   comparaciones sin perderla usa `&` y `|`, con paréntesis: `(a < b) & (b < c)`.
 - **Lo que está dentro de una lista o un diccionario** sigue marcado, pero `@exige()` no entra a buscarlo.
