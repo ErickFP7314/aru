@@ -204,3 +204,40 @@ def test_exige_conserva_nombre_y_documentacion():
         """Cobra."""
 
     assert (cobrar.__name__, cobrar.__doc__) == ("cobrar", "Cobra.")
+
+
+def test_exige_tambien_revisa_los_valores_por_defecto():
+    @exige()
+    def reintentar(veces=supuesto(3)):  # noqa: B008
+        return veces
+
+    with pytest.raises(ProcedenciaInsuficiente, match="veces es supuesto"):
+        reintentar()
+    assert reintentar(2) == 2
+
+
+def test_exige_en_metodos_y_funciones_async():
+    import asyncio
+
+    class Caja:
+        @exige()
+        def cobrar(self, total):
+            return total
+
+        @exige()
+        async def cobrar_luego(self, total):
+            return total
+
+    assert Caja().cobrar(vivido(5)) == 5
+    assert asyncio.run(Caja().cobrar_luego(vivido(5))) == 5
+    with pytest.raises(ProcedenciaInsuficiente):
+        Caja().cobrar_luego(contado(5))
+
+
+def test_exige_informa_los_argumentos_que_faltan_como_python():
+    @exige()
+    def cobrar(total):
+        return total
+
+    with pytest.raises(TypeError, match="total"):
+        cobrar()

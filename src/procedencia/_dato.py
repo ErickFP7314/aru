@@ -186,6 +186,7 @@ def exige(
         @functools.wraps(f)
         def envoltura(*args: Any, **kwargs: Any) -> U:
             llamada = firma.bind(*args, **kwargs)
+            llamada.apply_defaults()  # un valor por defecto también puede ser supuesto
             for nombre, x in llamada.arguments.items():
                 tipo = firma.parameters[nombre].kind
                 if tipo is inspect.Parameter.VAR_POSITIONAL:
