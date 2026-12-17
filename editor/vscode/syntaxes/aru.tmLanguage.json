@@ -1,0 +1,13 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Aru",
+  "scopeName": "source.aru",
+  "patterns": [
+    { "name": "comment.line.double-dash.aru", "match": "--.*$" },
+    { "name": "string.quoted.double.aru", "begin": "[\"“”]", "end": "[\"“”]|$" },
+    { "name": "string.quoted.other.aru", "begin": "«", "end": "»|$" },
+    { "name": "constant.numeric.aru", "match": "\\b[0-9]+" },
+    { "name": "invalid.deprecated.hueco.aru", "match": "⟨[^⟩]*⟩" },
+    { "name": "keyword.operator.aru", "match": "[+×*=<>−]|-(?=\\s|[0-9])" }
+  ]
+}

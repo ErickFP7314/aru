@@ -1,0 +1,64 @@
+{
+  "name": "aru",
+  "displayName": "Aru",
+  "description": "Aru, un lenguaje basado en la gramática del aymara: avisa mientras escribes si usas un dato que nadie comprobó.",
+  "version": "0.1.0",
+  "publisher": "erickfp7314",
+  "license": "Apache-2.0",
+  "private": true,
+  "repository": { "type": "git", "url": "https://github.com/ErickFP7314/aru", "directory": "editor/vscode" },
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Programming Languages"],
+  "keywords": ["aymara", "aru", "procedencia"],
+  "main": "./extension.js",
+  "activationEvents": [],
+  "capabilities": { "untrustedWorkspaces": { "supported": true } },
+  "contributes": {
+    "languages": [
+      {
+        "id": "aru",
+        "aliases": ["Aru"],
+        "extensions": [".aru"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [{ "language": "aru", "scopeName": "source.aru", "path": "./syntaxes/aru.tmLanguage.json" }],
+    "semanticTokenTypes": [
+      { "id": "aruAccion", "description": "Lo que hace la oración" },
+      { "id": "aruPalabra", "description": "Otra palabra del lenguaje" },
+      { "id": "aruSufijo", "description": "Un sufijo" },
+      { "id": "aruNumero", "description": "Un numeral en aymara" },
+      { "id": "aruNombre", "description": "Un nombre que puso la persona" }
+    ],
+    "semanticTokenScopes": [
+      {
+        "language": "aru",
+        "scopes": {
+          "aruAccion": ["entity.name.function"],
+          "aruPalabra": ["keyword.control"],
+          "aruSufijo": ["storage.type"],
+          "aruNumero": ["constant.numeric"],
+          "aruNombre": ["variable.other"]
+        }
+      }
+    ],
+    "commands": [{ "command": "aru.ejecutar", "title": "Ejecutar el programa", "category": "Aru", "icon": "$(play)" }],
+    "menus": {
+      "editor/title/run": [{ "command": "aru.ejecutar", "when": "resourceLangId == aru", "group": "navigation" }],
+      "commandPalette": [{ "command": "aru.ejecutar", "when": "resourceLangId == aru" }]
+    },
+    "taskDefinitions": [{ "type": "aru" }],
+    "configuration": {
+      "title": "Aru",
+      "properties": {
+        "aru.comando": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["aru"],
+          "scope": "machine",
+          "markdownDescription": "Cómo llamar a Aru, una parte por elemento. Por ejemplo: `[\"uv\", \"run\", \"--project\", \"/ruta/a/aru\", \"aru\"]`."
+        }
+      }
+    }
+  }
+}

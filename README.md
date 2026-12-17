@@ -51,6 +51,13 @@ uv run aru glosar ejemplos/contar.aru      # explica cada palabra, con libro y p
 
 Hay más programas en [`ejemplos/`](ejemplos/).
 
+## En el editor
+
+La [extensión para VS Code](editor/vscode/) subraya un dato que nadie comprobó antes de que ejecutes el
+programa, muestra al final de la línea cómo se supo cada dato y explica cada palabra al pasar el cursor.
+
+![Un programa en Aru dentro de VS Code. «jakhu kuti» está subrayado en rojo y la línea 3 termina con la marca «dato recibido».](docs/editor.png)
+
 ## La misma idea en Python
 
 Aru está construido sobre una biblioteca pequeña, `procedencia`, que puedes usar sin saber nada de aymara:
