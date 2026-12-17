@@ -1,0 +1,153 @@
+"""La biblioteca `procedencia`: cada dato sabe cómo se supo."""
+
+import itertools
+
+import pytest
+
+from procedencia import (
+    Dato,
+    Procedencia,
+    ProcedenciaInsuficiente,
+    VerificacionFallida,
+    contado,
+    exige,
+    mas_debil,
+    supuesto,
+    vivido,
+)
+
+T, N, S = Procedencia.TESTIMONIAL, Procedencia.NO_TESTIMONIAL, Procedencia.SUPUESTO
+
+
+def par(d):
+    return d.valor, d.procedencia
+
+
+def test_mas_debil_es_un_orden():
+    for a, b, c in itertools.product(Procedencia, repeat=3):
+        assert mas_debil(a, b) is mas_debil(b, a)
+        assert mas_debil(a, mas_debil(b, c)) is mas_debil(mas_debil(a, b), c)
+        assert mas_debil(a, a) is a
+        assert mas_debil(T, a) is a
+        assert mas_debil(S, a) is S
+
+
+def test_combinar_baja_al_mas_debil():
+    assert par(vivido(2) + vivido(3)) == (5, T)
+    assert par(vivido(2) + contado(3)) == (5, N)
+    assert par(contado(2) * supuesto(3)) == (6, S)
+    assert par(supuesto(9) - 4) == (5, S)
+
+
+def test_un_valor_comun_cuenta_como_propio_del_programa():
+    assert par(1 + contado(2)) == (3, N)
+    assert par(10 - contado(2)) == (8, N)
+    assert par(1 + vivido(2)) == (3, T)
+
+
+def test_comparar_conserva_la_procedencia_y_sirve_en_un_if():
+    menor = contado(3) < 10
+    assert par(menor) == (True, N)
+    assert bool(menor) is True
+    assert bool(contado(3) == 4) is False
+    assert contado(3) != 4
+
+
+def test_una_condicion_comun_no_sube_nada():
+    edad = contado(3)
+    if edad < 10:
+        assert edad.procedencia is N
+
+
+def test_verificar_es_la_unica_forma_de_subir():
+    assert par(contado(3).verificar(lambda v: v < 10)) == (3, T)
+    assert par(supuesto(3).verificar(lambda v: v < 10)) == (3, T)
+
+
+def test_verificar_no_cambia_el_dato_original():
+    original = contado(3)
+    original.verificar(lambda v: True)
+    assert original.procedencia is N
+
+
+def test_verificar_falla_con_un_error_que_dice_el_valor():
+    with pytest.raises(VerificacionFallida, match="25"):
+        contado(25).verificar(lambda v: v < 10)
+
+
+def test_envolver_dos_veces_no_fortalece():
+    assert par(vivido(contado(3))) == (3, N)
+    assert par(contado(supuesto(3))) == (3, S)
+    assert par(contado(vivido(3))) == (3, N)
+
+
+def test_aplicar_convierte_y_conserva_la_procedencia():
+    assert par(contado(" 12 ").aplicar(str.strip).aplicar(int)) == (12, N)
+
+
+def test_repetir_exige_un_dato_testimonial():
+    veces = contado("3").aplicar(int)
+    with pytest.raises(ProcedenciaInsuficiente, match="verificar"):
+        range(veces)
+    assert len(range(veces.verificar(lambda v: v < 10))) == 3
+
+
+def test_int_no_sirve_para_esquivar_la_regla():
+    with pytest.raises(ProcedenciaInsuficiente):
+        int(contado(3))
+    with pytest.raises(ProcedenciaInsuficiente):
+        ["a", "b"][contado(1)]
+
+
+def test_mostrar_conserva_la_marca():
+    assert str(vivido(5)) == "5"
+    assert str(contado(5)) == "5 [no testimonial]"
+    assert f"{supuesto(5)}" == "5 [supuesto]"
+
+
+def test_un_dato_no_se_puede_modificar_ni_usar_como_clave():
+    with pytest.raises(AttributeError):
+        vivido(5).procedencia = N
+    with pytest.raises(TypeError):
+        hash(vivido(5))
+
+
+def test_exige_rechaza_lo_no_verificado_y_entrega_el_valor_desnudo():
+    @exige(T)
+    def borrar(ruta, *, veces=1):
+        return ruta, veces
+
+    assert borrar("a.txt") == ("a.txt", 1)
+    assert borrar(vivido("a.txt"), veces=vivido(2)) == ("a.txt", 2)
+    with pytest.raises(ProcedenciaInsuficiente, match="ruta"):
+        borrar(contado("a.txt"))
+    with pytest.raises(ProcedenciaInsuficiente, match="veces"):
+        borrar("a.txt", veces=supuesto(2))
+
+
+def test_exige_acepta_un_minimo_menor():
+    @exige(N)
+    def mostrar(x):
+        return x
+
+    assert mostrar(contado(1)) == 1
+    with pytest.raises(ProcedenciaInsuficiente):
+        mostrar(supuesto(1))
+
+
+def test_tipos_incompatibles_fallan_como_en_python():
+    with pytest.raises(TypeError):
+        contado("a") + 1
+    assert isinstance(contado(1), Dato)
+
+
+def test_exige_revisa_tambien_args_y_kwargs_variables():
+    @exige(T)
+    def unir(*partes, **extra):
+        return partes, extra
+
+    assert unir(vivido(1), 2, a=vivido(3)) == ((1, 2), {"a": 3})
+    with pytest.raises(ProcedenciaInsuficiente):
+        unir(1, contado(2))
+    with pytest.raises(ProcedenciaInsuficiente, match="a es"):
+        unir(a=contado(2))
