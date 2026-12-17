@@ -65,7 +65,8 @@ The author does not speak Aymara. Every word cites the book and page it comes fr
 no source. Where no published word was found, programs show a gap, such as `⟨azar⟩`. That Aymara marks the source
 of information is documented (Hardman et al. 1973). Building a programming language on it is our own proposal.
 
-If you speak Aymara and something sounds wrong, please open an issue.
+If you speak Aymara and something sounds wrong, please
+[tell us](https://github.com/ErickFP7314/aru/issues/new?template=palabra.yml). No programming needed.
 
 ## Related work
 

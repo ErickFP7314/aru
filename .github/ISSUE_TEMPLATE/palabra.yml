@@ -1,0 +1,39 @@
+name: Hablo aymara y quiero corregir algo
+description: Una palabra, un sufijo o una frase que suena mal. No hace falta saber programar.
+labels: ["palabra"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias. Quienes hacen este proyecto no hablan aymara: lo que tú digas pesa más que nuestros libros.
+        Puedes escribir en castellano o en aymara.
+  - type: textarea
+    id: que
+    attributes:
+      label: ¿Qué te suena mal o qué falta?
+      placeholder: "Por ejemplo: «uñacht'ayaña» en ese programa, yo diría…"
+    validations:
+      required: true
+  - type: textarea
+    id: como
+    attributes:
+      label: ¿Cómo lo dirías tú?
+      description: Si puedes, escribe una frase completa donde lo usarías.
+    validations:
+      required: true
+  - type: input
+    id: donde
+    attributes:
+      label: ¿De qué lugar es tu aymara?
+      description: Cambia de una región a otra, y queremos anotarlo bien.
+  - type: dropdown
+    id: permiso
+    attributes:
+      label: ¿Podemos usar tu respuesta?
+      description: Los datos de la lengua se publican con licencia CC BY-SA 4.0. Puedes cambiar de opinión cuando quieras.
+      options:
+        - Sí, y quiero aparecer en los créditos
+        - Sí, pero sin mi nombre
+        - No, es solo un comentario
+    validations:
+      required: true

@@ -1,0 +1,22 @@
+name: Aru hizo algo raro
+description: Un error, un mensaje que no se entiende o un resultado que no esperabas.
+labels: ["error"]
+body:
+  - type: textarea
+    id: programa
+    attributes:
+      label: El programa
+      description: El más corto que muestre el problema.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: paso
+    attributes:
+      label: Qué esperabas y qué pasó
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión de Python y sistema

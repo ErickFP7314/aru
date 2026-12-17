@@ -103,8 +103,9 @@ código.
 - Donde no encontramos una palabra publicada, el programa muestra un hueco, como `⟨azar⟩`. No inventamos.
 - Que el aymara marque la fuente de lo dicho es un hecho documentado (Hardman y otros 1973). Usarlo para
   programar es una propuesta nuestra.
-- **Si hablas aymara y algo suena mal, abre un *issue*.** Es la ayuda que más necesitamos. Corregir una
-  palabra es cambiar una línea de datos, sin tocar el código.
+- **Si hablas aymara y algo suena mal,
+  [cuéntanos](https://github.com/ErickFP7314/aru/issues/new?template=palabra.yml).** Es la ayuda que más
+  necesitamos, y no hace falta programar. Corregir una palabra es cambiar una línea de datos.
 
 El razonamiento completo está en [`docs/diseno.md`](docs/diseno.md).
 
@@ -120,6 +121,8 @@ Aru suma un nivel para lo supuesto, un lenguaje entero construido alrededor de l
 llevaba en su gramática.
 
 ## Contribuir
+
+Lee [`CONTRIBUTING.md`](CONTRIBUTING.md). Para programar:
 
 ```bash
 git config core.hooksPath .githooks     # una vez: verifica antes de cada commit
