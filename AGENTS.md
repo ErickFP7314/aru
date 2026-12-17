@@ -36,4 +36,5 @@ editor/vscode/pruebas/integracion.sh                # la prueba dentro de VS Cod
 6. Sin dependencias al ejecutar.
 7. Un error le dice a la persona qué pasó y qué hacer, en 160 caracteres y sin jerga.
 8. Código y documentos en castellano.
-9. Nada se lee "parecido" en silencio. Si algo no existe, como `!=`, es un error.
+9. Nada se lee "parecido" en silencio. Si algo no existe, como `!=`, es un error. Si cambias cómo se lee el texto,
+   `tests/test_ida_y_vuelta.py` es la prueba que manda.

@@ -73,6 +73,9 @@ def _unir(a: Entorno, b: Entorno) -> Entorno:
 class _Revisor:
     avisos: dict[tuple[int, int, Codigo], Aviso] = field(default_factory=dict)
     guardados: dict[int, Guardado] = field(default_factory=dict)
+    alcanzado: dict[int, Entorno] = field(default_factory=dict)
+    """Hasta dónde llegó cada repetición, por su lugar en el texto. Retomarlo evita que las anidadas
+    empiecen de cero en cada vuelta de la de afuera, que duplicaría el trabajo por nivel."""
 
     def _avisar(self, fallo: FalloAru, seguro: bool) -> None:
         self.avisos[fallo.inicio, fallo.fin, fallo.codigo] = Aviso(fallo, seguro)
@@ -125,8 +128,11 @@ class _Revisor:
                 nombre=i.veces.nombre if isinstance(i.veces, arbol.Nombre) else "",
             )
             self._avisar(fallo, seguro=Procedencia.TESTIMONIAL not in veces)
+        if previo := self.alcanzado.get(i.inicio):
+            e = _unir(e, previo)
         while (siguiente := _unir(e, self.bloque(i.cuerpo, dict(e)))) != e:
             e = siguiente
+        self.alcanzado[i.inicio] = e
         return e
 
     def _condicion(self, c: arbol.Comparacion, e: Entorno) -> None:

@@ -88,6 +88,8 @@ cada aparición es un lugar donde alguien decidió confiar.
 - **Solo conoce lo que marcaste.** Un dato que entra sin `contado()` cuenta como propio del programa.
 - **Un `if` pierde la pista.** Si guardas `"sí"` o `"no"` según un dato recibido, ese texto sale sin marca. Es una
   decisión, no un descuido: seguir también las decisiones marcaría casi todo.
+- **`and`, `or`, `not` y `a < b < c` también pierden la pista**, porque Python decide ahí mismo. Para juntar dos
+  comparaciones sin perderla usa `&` y `|`, con paréntesis: `(a < b) & (b < c)`.
 - **Lo que está dentro de una lista o un diccionario** sigue marcado, pero `@exige()` no entra a buscarlo.
 - **No reemplaza las defensas de siempre.** Para SQL, consultas con parámetros. Para HTML, plantillas que
   escapan.

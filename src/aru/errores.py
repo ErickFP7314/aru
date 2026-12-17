@@ -12,7 +12,6 @@ class Codigo(StrEnum):
     TEXTO_SIN_CERRAR = auto()
     NUMERO_CON_PUNTO = auto()
     COMPARACION_DESCONOCIDA = auto()
-    PALABRA_PEGADA = auto()
     SANGRIA_INCONSISTENTE = auto()
     # Al armar las oraciones
     SANGRIA_INESPERADA = auto()
@@ -24,6 +23,7 @@ class Codigo(StrEnum):
     ACCION_NO_FINAL = auto()
     FALTA_ARGUMENTO = auto()
     ARGUMENTO_SOBRANTE = auto()
+    DATOS_PEGADOS = auto()
     SUFIJO_SOBRANTE = auto()
     ORACION_AMBIGUA = auto()
     NOMBRE_RESERVADO = auto()

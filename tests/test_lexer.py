@@ -13,7 +13,7 @@ def tipos(texto):
 
 
 def textos(texto):
-    return [t.texto for t in separar(texto) if t.tipo not in ("fin", "abre", "cierra")]
+    return [t.texto for t in separar(texto) if t.tipo not in ("coma", "fin", "abre", "cierra")]
 
 
 def falla(texto):
@@ -49,6 +49,10 @@ def test_el_contenido_de_un_texto_no_se_toca():
 
 def test_guiones():
     assert textos("jakhu-ru") == ["jakhu-ru"]
+    assert textos("jakhu-naka-ru") == ["jakhu-naka-ru"]
+    assert textos("total-nakaru") == ["total-nakaru"]
+    assert textos("jakhu-suti") == ["jakhu", "-", "suti"]
+    assert textos("jakhu-suti-ru") == ["jakhu", "-", "suti-ru"]
     assert textos("jakhu-1") == ["jakhu", "-", "1"]
     assert textos("jakhu - 1") == ["jakhu", "-", "1"]
     for texto in ("10-chixa", "10chixa"):

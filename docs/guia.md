@@ -33,6 +33,22 @@ Muestra:
 Dos más tres es 5
 ```
 
+Entre dos datos va un espacio o una coma. Si los pegas, como `2(3 + 1)`, Aru no adivina: te pide que los
+separes o que escribas `×`. Para mostrar un número negativo después de otro dato usa la coma, porque sin ella es
+una resta:
+
+```aru
+10, -3 uñacht'ayaña.
+10 -3 uñacht'ayaña.
+```
+
+Muestra:
+
+```
+10 -3
+7
+```
+
 Lo que sigue a `--` es un comentario: Aru no lo lee.
 
 ## 2. Guardar

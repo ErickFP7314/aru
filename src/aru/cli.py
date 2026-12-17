@@ -28,6 +28,8 @@ def principal(argv: Sequence[str] | None = None) -> int:
     for flujo in (sys.stdout, sys.stderr):
         if isinstance(flujo, io.TextIOWrapper):
             flujo.reconfigure(encoding="utf-8")
+    if isinstance(sys.stdin, io.TextIOWrapper) and not sys.stdin.isatty():
+        sys.stdin.reconfigure(encoding="utf-8")  # por una tubería, Windows usaría otra
     argumentos = list(sys.argv[1:] if argv is None else argv)
     if argumentos and argumentos[0] not in (*ORDENES, "-h", "--help"):
         argumentos.insert(0, "ejecutar")

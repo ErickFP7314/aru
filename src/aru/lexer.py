@@ -10,15 +10,19 @@ from .errores import Codigo, FalloAru
 from .numerales import entero
 from .ortografia import APOSTROFOS, normalizar
 
-Tipo = Literal["palabra", "cifra", "texto", "simbolo", "fin", "abre", "cierra"]
+Tipo = Literal["palabra", "cifra", "texto", "simbolo", "coma", "fin", "abre", "cierra"]
 
 ANCHO_TABULACION = 4
 _SIMBOLOS = {"×": "*", "−": "-"} | {c: c for c in "+-*=<>()"}
-_SEPARADORES = ",:¿?¡!"
 _COMILLAS = {"«": "»"} | dict.fromkeys('"“”', '"“”')
 _COMPARACION = re.compile(r"[<>=!][ \t]*=|=[ \t]*[<>]|<[ \t]*>|[≠≤≥]")
 _SUFIJOS = {f for e in DATOS.sufijos.values() for f in e.formas}
-_VEZ = DATOS.palabras["vez"].formas
+_FILA_DE_SUFIJOS = re.compile("(?:" + "|".join(sorted(_SUFIJOS, key=len, reverse=True)) + ")+")
+# Signos que no cambian nada, solo donde se escriben al hablar: ¿así?, ¡así!, y los dos puntos al
+# final de la línea. En otro lugar podrían querer decir algo, como una negación: ahí son un error.
+_ABRE = re.compile(r"[¿¡]+(?=[^\W\d_]|[\"“«⟨0-9(])")
+_CIERRA = re.compile(r"(?<=[^\W\d_])[?!]+(?=[\s.,;:?!]|$)")
+_DOS_PUNTOS = re.compile(r":(?=[ \t]*(?:--.*)?(?:\r?\n|$))")
 _CIFRAS = re.compile(r"[0-9]+")
 _CON_PUNTO = re.compile(r"[0-9]+(?:[.,][0-9]+)+")
 
@@ -79,7 +83,12 @@ def _linea(texto: str, i: int, piezas: list[Pieza]) -> int:
             # Antes de ignorar un `!`: leer `!=` como `=` diría lo contrario.
             signo = "".join(raro[0].split())
             raise FalloAru(Codigo.COMPARACION_DESCONOCIDA, i, raro.end(), signo=signo)
-        if c.isspace() or c in _SEPARADORES:
+        if c.isspace():
+            i += 1
+        elif m := _ABRE.match(texto, i) or _CIERRA.match(texto, i) or _DOS_PUNTOS.match(texto, i):
+            i = m.end()
+        elif c == ",":
+            piezas.append(Pieza("coma", "", i, i + 1))
             i += 1
         elif texto.startswith("--", i):
             while i < len(texto) and texto[i] != "\n":
@@ -114,6 +123,8 @@ def _admite_pegada(p: Pieza) -> bool:
 
 
 def _terminar(piezas: list[Pieza], inicio: int, fin: int) -> None:
+    while piezas and piezas[-1].tipo == "coma":
+        piezas.pop()  # una coma al final de la oración no separa nada
     if piezas and piezas[-1].tipo not in ("fin", "abre", "cierra"):
         piezas.append(Pieza("fin", "", inicio, fin))
 
@@ -123,7 +134,8 @@ def _texto(texto: str, i: int, piezas: list[Pieza]) -> int:
     j = i + 1
     while j < len(texto) and texto[j] != "\n":
         if texto[j] in cierre:
-            piezas.append(Pieza("texto", texto[i + 1 : j], i, j + 1))
+            contenido = unicodedata.normalize("NFC", texto[i + 1 : j])
+            piezas.append(Pieza("texto", contenido, i, j + 1))
             return j + 1
         j += 1
     raise FalloAru(Codigo.TEXTO_SIN_CERRAR, i, j)
@@ -131,11 +143,7 @@ def _texto(texto: str, i: int, piezas: list[Pieza]) -> int:
 
 def _palabra(texto: str, i: int, pegada: bool, piezas: list[Pieza]) -> int:
     palabra, fin = _leer_palabra(texto, i)
-    es_sufijo = pegada and palabra in _SUFIJOS
-    if pegada and piezas[-1].tipo != "texto" and not (es_sufijo or palabra.startswith(_VEZ)):
-        # `10jakhu` no puede leerse como dos datos sueltos: quizás quiso multiplicar.
-        raise FalloAru(Codigo.PALABRA_PEGADA, i, fin, palabra=palabra)
-    piezas.append(Pieza("palabra", palabra, i, fin, pegada=es_sufijo))
+    piezas.append(Pieza("palabra", palabra, i, fin, pegada=pegada and palabra in _SUFIJOS))
     return fin
 
 
@@ -148,10 +156,23 @@ def _leer_palabra(texto: str, i: int) -> tuple[str, int]:
         return normalizar(texto[i:j]), j
     if i >= len(texto) or not _es_letra(texto[i]):
         return "", i
-    j = i + 1
-    while j < len(texto) and (_continua(texto[j]) or _guion_interno(texto, j)):
-        j += 1
+    j = _trozo(texto, i)
+    while texto[j : j + 1] in ("-", "−"):
+        # Un guion une solo un sufijo: `total-ru` es una palabra y `jakhu-suti`, una resta.
+        fin = _trozo(texto, j + 1)
+        if not _FILA_DE_SUFIJOS.fullmatch(normalizar(texto[j + 1 : fin])):
+            break
+        j = fin
     return normalizar(texto[i:j]), j
+
+
+def _trozo(texto: str, i: int) -> int:
+    """Dónde termina la palabra sin guiones que empieza en `i`."""
+    if i < len(texto) and _es_letra(texto[i]):
+        i += 1
+        while i < len(texto) and _continua(texto[i]):
+            i += 1
+    return i
 
 
 def _es_letra(c: str) -> bool:
@@ -160,7 +181,3 @@ def _es_letra(c: str) -> bool:
 
 def _continua(c: str) -> bool:
     return unicodedata.category(c)[0] in "LM" or c in APOSTROFOS or c in "0123456789"
-
-
-def _guion_interno(texto: str, j: int) -> bool:
-    return texto[j] in "-−" and j + 1 < len(texto) and _es_letra(texto[j + 1])

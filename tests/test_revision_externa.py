@@ -1,6 +1,8 @@
 """Fallos que encontró una revisión independiente el 2026-12-17. Cada uno tuvo su programa."""
 
 import io
+import time
+import unicodedata
 
 import pytest
 from ayuda import PALABRAS, arbol, con_palabras, correr, falla
@@ -10,7 +12,9 @@ from test_oraciones import una
 from aru.cli import principal
 from aru.editor import informe
 from aru.errores import Codigo as C
+from aru.glosa import glosar
 from aru.lexer import separar
+from aru.revision import revisar
 from procedencia import Procedencia, ProcedenciaInsuficiente, contado, supuesto, vivido
 
 N = "no_testimonial"
@@ -31,7 +35,7 @@ def test_restar_un_nombre_sin_espacios_es_restar(resta):
 def test_un_nombre_pegado_a_un_numero_no_se_lee_como_dos_datos():
     for pegado in ("10jakhu", "(10)jakhu"):
         e = falla(f"jakhuru 3 {{guardar}}.\n{pegado} {{mostrar}}.")
-        assert (e.codigo, e.datos["palabra"]) == (C.PALABRA_PEGADA, "jakhu")
+        assert e.codigo is C.DATOS_PEGADOS
 
 
 def test_guardar_un_negativo_con_el_destino_primero():
@@ -146,3 +150,111 @@ def test_una_respuesta_que_no_es_texto_no_muestra_un_error_de_python(tmp_path, m
 
 def test_la_repeticion_sigue_aceptando_el_numero_pegado():
     assert len(arbol(f"3{PALABRAS['vez']}\n    1 {{mostrar}}.")) == 1
+
+
+# --- Segunda ronda ---
+
+
+def test_la_coma_separa_siempre():
+    assert primera("10, -3 {mostrar}.") == [10, -3]
+    assert primera("paya, tunka {mostrar}.") == [2, 10]
+    assert primera('"T:", -5 {mostrar}.') == ["T:", -5]
+
+
+def test_una_coma_no_estorba_en_otros_lugares():
+    assert una("jakhuru, 5 {guardar}.") == ("guardar", "jakhu", 5)
+    assert una("5, jakhuru {guardar},") == ("guardar", "jakhu", 5)
+    assert una('"¿n?", {preguntar}.')[2] == ("?", "¿n?")
+    assert primera(PEDIR + "jakhu, (jakhu < 10) {verificar}.\njakhu {mostrar}.", "3") == [3]
+    assert 1 <= primera("(1-ta, 6-ru, {azar}) {mostrar}.")[0] <= 6
+
+
+def test_una_coma_no_junta_lo_que_se_guarda():
+    assert falla("jakhuru paya, tunka {guardar}.").codigo is C.ARGUMENTO_SOBRANTE
+
+
+@pytest.mark.parametrize(
+    "condicion", ["!(jakhu = 3)", "jakhu =! 3", "! jakhu = 3", "jakhu = 3!", "¬ jakhu = 3"]
+)
+def test_una_negacion_que_no_existe_nunca_se_ignora(condicion):
+    e = falla(PEDIR + condicion + "-{si}\n    1 {mostrar}.")
+    assert e.codigo in (C.CARACTER_DESCONOCIDO, C.COMPARACION_DESCONOCIDA)
+
+
+@pytest.mark.parametrize("raro", ["10:2", "10 : 2", "5!", "5?", "? 5", "a:b"])
+def test_un_signo_fuera_de_lugar_no_se_ignora(raro):
+    assert falla(raro + " {mostrar}.").codigo is C.CARACTER_DESCONOCIDO
+
+
+def test_los_signos_naturales_se_aceptan():
+    assert una("¿kunasa? {preguntar}.")[2] == ("?", "¿kunasa?")
+    assert len(arbol("¡3 {vez}!\n    1 {mostrar}.")) == 1
+    assert len(arbol("3 {vez}:\n    1 {mostrar}.")) == 1
+    assert len(arbol("3 {vez}:  -- tres\n    1 {mostrar}.")) == 1
+
+
+@pytest.mark.parametrize(
+    "pegados",
+    ["2(3 + 1)", "(3)5", "(3)(5)", "jakhu(3)", '"a"5', '5"a"', "10jakhu", "10s", "10-s", "(1)s"],
+)
+def test_dos_datos_pegados_nunca_son_dos_datos(pegados):
+    antes = "jakhuru 3 {guardar}.\ns-ru 3 {guardar}.\n"
+    assert falla(antes + pegados + " {mostrar}.").codigo is C.DATOS_PEGADOS
+
+
+def test_un_nombre_que_empieza_como_kuti_tampoco_se_pega():
+    antes = "kutisa-ru 3 {guardar}.\n"
+    assert falla(antes + "10kutisa {mostrar}.").codigo is C.DATOS_PEGADOS
+
+
+def test_un_nombre_que_acaba_como_la_marca_se_lee_entero():
+    antes = "pachix-ru 9 {guardar}.\npa-ru 1 {guardar}.\n"
+    cuerpo = "\n    1 {mostrar}."
+    assert falla(antes + "5 < pachix" + cuerpo).codigo is C.FALTA_ACCION
+    assert primera(antes + "5 < pachix-{si}" + cuerpo) == [1]
+
+
+def test_el_destino_no_junta_lo_que_tiene_a_los_lados():
+    for plantilla in ("5 jakhuru -3 {guardar}.", "paya jakhuru tunka {guardar}."):
+        assert falla(plantilla).codigo is C.ARGUMENTO_SOBRANTE
+
+
+def test_revisar_repeticiones_que_reinician_su_dato():
+    lineas = []
+    for n in range(30):
+        lineas += ["    " * n + f"nombre{n}-ru 1 {{guardar}}.", "    " * n + "2 {vez}"]
+    lineas.append("    " * 30 + '"¿n?" {preguntar}.')
+    for n in range(29, -1, -1):
+        lineas.append("    " * (n + 1) + f"nombre{n}-ru {{respuesta}} {{guardar}}.")
+    comienzo = time.perf_counter()
+    revisar(arbol("\n".join(lineas)))
+    assert time.perf_counter() - comienzo < 5
+
+
+def test_juntar_comparaciones_conserva_la_procedencia():
+    r = (supuesto(1) < vivido(5)) & (vivido(5) < vivido(10))
+    assert (r.valor, r.procedencia) == (True, Procedencia.SUPUESTO)
+    r = (contado(1) > 5) | (vivido(5) < 10)
+    assert (r.valor, r.procedencia) == (True, Procedencia.NO_TESTIMONIAL)
+
+
+def test_la_glosa_de_una_forma_corta_cita_su_propia_fuente():
+    fuentes = {g.palabra: g.partes[0].fuente for g in glosar("mä pä maya")}
+    assert "p.147" in fuentes["mä"] and "p.166" in fuentes["pä"]
+    assert "p.203" in fuentes["maya"]
+
+
+def test_dos_textos_que_se_ven_iguales_son_iguales():
+    suelta = unicodedata.normalize("NFD", "José")
+    programa = '"¿?" {preguntar}.\n{respuesta} = "José"-{si}\n    "igual" {mostrar}.'
+    assert primera(programa, suelta) == ["igual"]
+    assert primera(f'"{suelta}" = "José"-{{si}}\n    "igual" {{mostrar}}.') == ["igual"]
+
+
+def test_una_respuesta_por_tuberia_se_lee_en_utf8(tmp_path, monkeypatch, capsys):
+    programa = tmp_path / "x.aru"
+    programa.write_text(con_palabras(PEDIR + "jakhu {mostrar}."), "utf-8")
+    entrada = io.TextIOWrapper(io.BytesIO("Ñañu\n".encode()), encoding="cp1252")
+    monkeypatch.setattr("sys.stdin", entrada)
+    assert principal([str(programa)]) == 0
+    assert "Ñañu [dato recibido]" in capsys.readouterr().out

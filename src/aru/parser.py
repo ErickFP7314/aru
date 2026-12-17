@@ -57,7 +57,8 @@ class _Lector:
         while self.piezas[self.i].tipo != "fin":
             self.i += 1
         self.i += 1
-        return self.piezas[desde : self.i - 1]
+        oracion = self.piezas[desde : self.i - 1]
+        return oracion[next((i for i, p in enumerate(oracion) if p.tipo != "coma"), 0) :]
 
     def _bloque(self, encabezado: Sequence[Pieza], obligatorio: bool) -> list[arbol.Instruccion]:
         if self._tipo() != "abre":
@@ -110,7 +111,7 @@ class _Lector:
         if ultima.tipo == "palabra" and ultima.texto in _VEZ:
             veces = self._un_valor(resto, ultima)
             return arbol.Repetir(inicio, fin, veces, self._bloque(o, obligatorio=True))
-        sin_marca = _quitar_marca(o)
+        sin_marca = None if ultima.texto in self.ligados else _quitar_marca(o)
         if sin_marca is not None:
             comparacion = condicion(sin_marca, self.ligados, ultima)
             entonces = self._bloque(o, obligatorio=True)
@@ -177,18 +178,15 @@ class _Lector:
         return valores(resto, self.ligados)
 
     def _un_valor(self, resto: Sequence[Pieza], donde: Pieza) -> arbol.Expresion:
-        todos = valores(resto, self.ligados)
-        if not todos:
-            raise _falta("valor", donde)
-        if len(todos) > 1:
-            raise FalloAru(Codigo.ARGUMENTO_SOBRANTE, todos[1].inicio, todos[1].fin)
-        return todos[0]
+        return _solo_uno(valores(resto, self.ligados), donde)
 
     def _guardar(self, resto: list[Pieza], accion: Pieza) -> tuple[str, arbol.Expresion]:
         i, raiz = self._destino(resto, accion)
         if DATOS.buscar(raiz) or es_numeral(raiz):
             raise FalloAru(Codigo.NOMBRE_RESERVADO, resto[i].inicio, resto[i].fin, palabra=raiz)
-        valor = self._un_valor([*resto[:i], *resto[i + 1 :]], accion)
+        # Cada lado se lee por su cuenta: al quitar el destino no deben juntarse.
+        lados = valores(resto[:i], self.ligados) + valores(resto[i + 1 :], self.ligados)
+        valor = _solo_uno(lados, accion)
         self.ligados.add(raiz)
         return raiz, valor
 
@@ -232,8 +230,9 @@ class _Lector:
 
     def _pregunta(self, resto: list[Pieza], accion: Pieza) -> str:
         """Un texto entre comillas, o una frase con un interrogativo que lleva -sa."""
-        if len(resto) == 1 and resto[0].tipo == "texto":
-            return resto[0].texto
+        sin_comas = [p for p in resto if p.tipo != "coma"]
+        if len(sin_comas) == 1 and sin_comas[0].tipo == "texto":
+            return sin_comas[0].texto
         suelto = None
         for p in resto:
             if p.tipo != "palabra":
@@ -265,7 +264,7 @@ class _Lector:
                 fin = cierre(resto, i)
                 grupos.append(resto[i : fin + 1])
                 i = fin
-            else:
+            elif resto[i].tipo != "coma":
                 sueltas.append(resto[i])
             i += 1
         if not grupos:
@@ -276,6 +275,14 @@ class _Lector:
             raise FalloAru(Codigo.ARGUMENTO_SOBRANTE, sobra.inicio, sobra.fin)
         quien = nombre(sueltas[0], self.ligados)
         return quien.nombre, condicion(grupos[0], self.ligados, accion)
+
+
+def _solo_uno(todos: list[arbol.Expresion], donde: Pieza) -> arbol.Expresion:
+    if not todos:
+        raise _falta("valor", donde)
+    if len(todos) > 1:
+        raise FalloAru(Codigo.ARGUMENTO_SOBRANTE, todos[1].inicio, todos[1].fin)
+    return todos[0]
 
 
 def _falta(que: str, donde: Pieza, **datos: str) -> FalloAru:

@@ -105,6 +105,6 @@ def _elegir(palabra: str, sueltas: set[str]) -> Lectura:
 def _parte(forma: str, inicio: int, fin: int, e: Entrada | None) -> Parte:
     if e is None:
         return Parte(forma, inicio, fin)
-    citas = e.variantes.get(forma) or e.fuentes
+    citas = e.fuentes_de(forma)
     fuente = DATOS.describir(citas[0]) if citas else ""
     return Parte(forma, inicio, fin, _CLASES.get(e.id.split(".")[0], "nombre"), e.glosa, fuente)

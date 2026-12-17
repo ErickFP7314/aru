@@ -5,6 +5,7 @@ preguntas con `send(texto)`. No lee ni escribe nada por su cuenta.
 """
 
 import random
+import unicodedata
 from collections.abc import Callable, Generator, Mapping
 from dataclasses import dataclass, field
 
@@ -87,7 +88,8 @@ class _Maquina:
             case arbol.Mostrar():  # R4: acepta todo y conserva la marca
                 yield Salida(tuple([self._valor(x) for x in i.valores]))
             case arbol.Guardar(valor=arbol.Preguntar() as p):
-                respuesta = (yield Pregunta(p.pregunta)) or ""
+                # NFC: dos textos que se ven iguales tienen que ser iguales.
+                respuesta = unicodedata.normalize("NFC", (yield Pregunta(p.pregunta)) or "")
                 n = leer_numero(respuesta)
                 self.entorno[i.nombre] = (
                     contado(respuesta.strip()) if n is None else contado(_en_rango(n, p))

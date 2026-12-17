@@ -83,6 +83,15 @@ jan ukhamächixa
 4. Un bloque es lo que sigue con sangría.
 5. "Si…" es un sufijo al final de la condición. La marca es un dato reemplazable: hoy, *-chixa*.
 
+## Leer sin adivinar
+
+Lo peor que puede hacer un lenguaje es leer en silencio algo que la persona no escribió. Por eso:
+
+- Dos datos van separados por un espacio o una coma. Pegados son un error.
+- Un guion une solo un sufijo conocido: `total-ru` es una palabra y `jakhu-suti`, una resta.
+- `!`, `:` y los demás signos se aceptan solo donde se escriben al hablar. `!=` y `!(…)` son errores.
+- Una prueba arma programas al azar, los escribe de muchas maneras y exige leer siempre lo mismo.
+
 ## Fuera de esta versión
 
 Funciones, listas, personas verbales (quién le hace a quién), "hasta que…" y la plantilla completa de

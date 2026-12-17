@@ -42,7 +42,15 @@ def valores(
 ) -> list[arbol.Expresion]:
     """Todos los valores seguidos de una oración."""
     lector, salida = _Lector(piezas, ligados, padre), []
-    while lector.actual is not None:
+    while (p := lector.actual) is not None:
+        if p.tipo == "coma":
+            lector.i += 1
+            continue
+        previa = piezas[lector.i - 1] if lector.i else None
+        pegado = previa is not None and previa.fin == p.inicio and previa.tipo != "coma"
+        if pegado and not es_simbolo(p, ")"):
+            # `2(3 + 1)` o `10jakhu`: quizás quiso multiplicar. No se adivina.
+            raise FalloAru(Codigo.DATOS_PEGADOS, p.inicio, p.fin)
         salida.append(lector.suma())
     return salida
 
@@ -206,8 +214,8 @@ class _Lector:
         for id_, falta in (("sufijos.origen", "desde"), ("sufijos.destino", "hasta")):
             if id_ not in limites:
                 raise FalloAru(Codigo.FALTA_ARGUMENTO, abre.inicio, cierra.fin, falta=falta)
-        if tramo:
-            raise FalloAru(Codigo.ARGUMENTO_SOBRANTE, tramo[0].inicio, tramo[-1].fin)
+        if sobra := [p for p in tramo if p.tipo != "coma"]:
+            raise FalloAru(Codigo.ARGUMENTO_SOBRANTE, sobra[0].inicio, sobra[-1].fin)
         return arbol.Azar(
             abre.inicio, cierra.fin, limites["sufijos.origen"], limites["sufijos.destino"]
         )

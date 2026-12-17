@@ -29,6 +29,7 @@ class Entrada:
     fuentes: tuple[Cita, ...]
     variantes: dict[str, tuple[Cita, ...]]
     reducida: str = ""
+    fuentes_reducida: tuple[Cita, ...] = ()
     clase: str = ""
     nota: str = ""
     estado: str = "sin_revisar"
@@ -37,6 +38,12 @@ class Entrada:
     def formas(self) -> tuple[str, ...]:
         """Todas las maneras de escribirla; la primera es la principal."""
         return tuple(f for f in (self.forma, self.reducida, *self.variantes) if f)
+
+    def fuentes_de(self, forma: str) -> tuple[Cita, ...]:
+        """De dónde salió esa manera de escribirla."""
+        if forma == self.reducida:
+            return self.fuentes_reducida
+        return self.variantes.get(forma, self.fuentes)
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,7 +128,6 @@ def _entrada(ruta: str, x: dict[str, Any], obras: dict[str, Any], problemas: lis
     if estado == "revisado" and not (x.get("revisor") and x.get("fecha")):
         problemas.append(f"{ruta}: revisado sin revisor ni fecha")
     reducida = x.get("reducida", {"forma": "", "fuentes": []})
-    citas(reducida["fuentes"], reducida["forma"])
     return Entrada(
         id=ruta,
         forma=forma,
@@ -129,6 +135,7 @@ def _entrada(ruta: str, x: dict[str, Any], obras: dict[str, Any], problemas: lis
         fuentes=citas(x.get("fuentes", []), forma),
         variantes={v["forma"]: citas(v["fuentes"], v["forma"]) for v in x.get("variantes", [])},
         reducida=reducida["forma"],
+        fuentes_reducida=citas(reducida["fuentes"], reducida["forma"]),
         clase=x.get("clase", ""),
         nota=nota,
         estado=estado,
