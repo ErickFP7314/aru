@@ -1,0 +1,64 @@
+# Numerales. `reducida` es la forma corta que se usa delante de otra palabra.
+
+[unidades.1]
+forma = "maya"
+fuentes = ["compendio p.203"]
+reducida = { forma = "mä", fuentes = ["laime-2020 p.147"] }
+
+[unidades.2]
+forma = "paya"
+fuentes = ["compendio p.203"]
+reducida = { forma = "pä", fuentes = ["laime-2020 p.166", "vilca-2021 p.14"] }
+
+[unidades.3]
+forma = "kimsa"
+fuentes = ["compendio p.203"]
+
+[unidades.4]
+forma = "pusi"
+fuentes = ["compendio p.203"]
+
+[unidades.5]
+forma = "phisqa"
+fuentes = ["compendio p.203"]
+variantes = [{ forma = "phisqha", fuentes = ["laime-2020 p.180"] }]
+
+[unidades.6]
+forma = "suxta"
+fuentes = ["compendio p.203"]
+
+[unidades.7]
+forma = "paqallqu"
+fuentes = ["compendio p.203"]
+variantes = [
+  { forma = "päqalqu", fuentes = ["vilca-2021 p.14"] },
+  { forma = "paqalqu", fuentes = ["vilca-2021 p.15"] },
+]
+
+[unidades.8]
+forma = "kimsaqallqu"
+fuentes = ["compendio p.203"]
+variantes = [{ forma = "kimsaqalqu", fuentes = ["vilca-2021 p.14"] }]
+
+[unidades.9]
+forma = "llatunka"
+fuentes = ["compendio p.203"]
+variantes = [{ forma = "llätunka", fuentes = ["vilca-2021 p.14"] }]
+
+[potencias.10]
+forma = "tunka"
+fuentes = ["compendio p.203"]
+variantes = [{ forma = "tunk", fuentes = ["compendio p.204"] }]
+
+[potencias.100]
+forma = "pataka"
+fuentes = ["compendio p.203"]
+variantes = [{ forma = "patak", fuentes = ["compendio p.204"] }]
+
+[potencias.1000]
+forma = "waranqa"
+fuentes = ["compendio p.203"]
+variantes = [
+  { forma = "waranq", fuentes = ["compendio p.204"] },
+  { forma = "waranqha", fuentes = ["vilca-2021 p.16"] },
+]

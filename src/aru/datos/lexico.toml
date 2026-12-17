@@ -1,0 +1,66 @@
+# Palabras del lenguaje. `forma = ""` es un hueco: no hay fuente publicada y el programa escribe ⟨id⟩.
+# Ninguna está revisada por hablantes todavía.
+
+[acciones.mostrar]
+forma = "uñacht'ayaña"
+glosa = "mostrar"
+fuentes = ["laime-2020 p.251", "ilcna-2020 p.120"]
+variantes = [{ forma = "uñachayaña", fuentes = ["laime-2020 p.438"] }]
+
+[acciones.preguntar]
+forma = "jiskt'aña"
+glosa = "preguntar"
+fuentes = ["yapita-1994 p.125", "ilcna-2022 p.121"]
+variantes = [{ forma = "jiskht'aña", fuentes = ["laime-2020 p.450", "ilcna-2020 p.133"] }]
+
+[acciones.guardar]
+forma = "imaña"
+glosa = "guardar"
+fuentes = ["laime-2020 p.78", "turtleart msgid 'store in box 1'"]
+
+[acciones.verificar]
+forma = "uñakipaña"
+glosa = "verificar"
+fuentes = ["ilcna-2020 p.141", "laime-2020 p.344"]
+
+[acciones.azar]
+forma = ""
+glosa = "sacar un número al azar"
+fuentes = []
+nota = "No encontramos una palabra publicada para este sentido."
+
+[palabras.respuesta]
+forma = "jaysawi"
+glosa = "respuesta"
+fuentes = ["laime-2020 p.460"]
+
+[palabras.vez]
+forma = "kuti"
+glosa = "vez, veces"
+fuentes = ["laime-2020 p.236"]
+
+[palabras.si_no]
+forma = "jan ukhamächix"
+glosa = "si no es así"
+fuentes = ["compendio p.276"]
+nota = "Se acepta también con la vocal final completa, jan ukhamächixa. El Compendio la segmenta jan ukhama.:.chi.x. Otra opción publicada es jani ukaxa (TurtleArt, 'else'), que en los diccionarios aparece a menudo como 'o'."
+
+[interrogativos.que]
+forma = "kuna"
+glosa = "qué"
+fuentes = ["compendio p.113", "ilcna-2020 p.41"]
+
+[interrogativos.quien]
+forma = "khiti"
+glosa = "quién"
+fuentes = ["compendio p.113"]
+
+[interrogativos.donde]
+forma = "kawki"
+glosa = "dónde"
+fuentes = ["compendio p.112"]
+
+[interrogativos.cuanto]
+forma = "qawqha"
+glosa = "cuánto"
+fuentes = ["compendio p.112", "laime-2020 p.351"]

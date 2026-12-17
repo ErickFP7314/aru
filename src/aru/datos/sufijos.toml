@@ -1,0 +1,66 @@
+# Sufijos que Aru reconoce. Orden dentro de la palabra: raíz, nominal, caso, oracional.
+
+[plural]
+forma = "naka"
+clase = "nominal"
+glosa = "plural"
+fuentes = ["compendio p.234"]
+
+[enumerador]
+forma = "ni"
+clase = "nominal"
+glosa = "que tiene"
+fuentes = ["compendio p.204", "compendio p.231"]
+
+[destino]
+forma = "ru"
+clase = "caso"
+glosa = "a, hacia"
+fuentes = ["compendio p.238"]
+
+[origen]
+forma = "ta"
+clase = "caso"
+glosa = "de, desde"
+fuentes = ["compendio p.238"]
+
+[proposito]
+forma = "taki"
+clase = "caso"
+glosa = "para"
+fuentes = ["compendio p.238"]
+
+[instrumento]
+forma = "mpi"
+clase = "caso"
+glosa = "con"
+fuentes = ["compendio p.238"]
+
+[limite]
+forma = "kama"
+clase = "caso"
+glosa = "hasta; con número, de a tantos"
+fuentes = ["hardman-1973 p.316"]
+nota = "Reservado para 'repetir hasta que…'. Todavía no hace nada."
+
+[pregunta]
+forma = "sa"
+clase = "oracional"
+glosa = "pregunta de contenido"
+fuentes = ["compendio p.309"]
+variantes = [{ forma = "s", fuentes = ["compendio p.310"] }]
+
+[afirmacion]
+forma = "wa"
+clase = "oracional"
+glosa = "afirmación"
+fuentes = ["compendio p.308"]
+nota = "Se acepta al final de la oración, como al hablar. Todavía no cambia nada."
+
+[condicion]
+forma = "chixa"
+clase = "oracional"
+glosa = "si…, suponiendo que…"
+fuentes = ["layme-2011 p.156", "layme-2011 p.256"]
+variantes = [{ forma = "chix", fuentes = ["compendio p.276"] }]
+nota = "Provisional. Layme la llama hipotética o conjetural. El Compendio la trae en 'si no es así'; para otras condiciones da -x(a) (p.326), y Laime 2021 da -tï (pp.76-77)."
