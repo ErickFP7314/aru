@@ -47,6 +47,12 @@ exports.run = async () => {
     documento.uri,
   );
   assert.ok(colores.data.length >= 5 * 10);
+  // Muchos temas no piden estos colores. Sin este ajuste, las palabras saldrían todas grises.
+  assert.equal(
+    vscode.workspace.getConfiguration("editor", documento).get("semanticHighlighting.enabled"),
+    true,
+    "los colores dependen del tema",
+  );
 
   const acciones = await vscode.commands.executeCommand(
     "vscode.executeCodeActionProvider",

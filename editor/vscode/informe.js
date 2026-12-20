@@ -18,7 +18,12 @@ function pedirInforme(comando, texto) {
     proceso.stdout.on("data", (x) => salida.push(x));
     proceso.stderr.on("data", (x) => errores.push(x));
     proceso.on("error", () =>
-      fallar(new AruNoResponde(`No pude ejecutar «${programa}». Revisa el ajuste aru.comando.`)),
+      fallar(
+        new AruNoResponde(
+          `No encuentro la orden «${programa}», y sin ella no hay colores ni avisos. ` +
+            "Instálala, o escribe su ruta en el ajuste aru.comando.",
+        ),
+      ),
     );
     proceso.on("close", (codigo) => {
       try {

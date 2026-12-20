@@ -21,7 +21,7 @@ Después, desde esta carpeta:
 
 ```bash
 npx @vscode/vsce package
-code --install-extension aru-0.1.0.vsix
+code --install-extension aru-0.1.1.vsix
 ```
 
 Si VS Code no encuentra la orden, escribe la ruta en el ajuste `aru.comando`.

@@ -39,6 +39,7 @@ test("la explicación trae significado y fuente", async () => {
 test("si aru no está instalado, el aviso dice qué revisar", async () => {
   await assert.rejects(pedirInforme(["aru-que-no-existe"], ""), (e) => {
     assert.ok(e instanceof AruNoResponde);
+    assert.match(e.message, /Instálala/);
     assert.match(e.message, /aru\.comando/);
     return true;
   });

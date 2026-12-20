@@ -2,7 +2,7 @@
   "name": "aru",
   "displayName": "Aru",
   "description": "Aru, un lenguaje basado en la gramática del aymara: avisa mientras escribes si usas un dato que nadie comprobó.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "erickfp7314",
   "license": "Apache-2.0",
   "private": true,
@@ -42,6 +42,7 @@
         }
       }
     ],
+    "configurationDefaults": { "[aru]": { "editor.semanticHighlighting.enabled": true } },
     "commands": [{ "command": "aru.ejecutar", "title": "Ejecutar el programa", "category": "Aru", "icon": "$(play)" }],
     "menus": {
       "editor/title/run": [{ "command": "aru.ejecutar", "when": "resourceLangId == aru", "group": "navigation" }],
