@@ -30,7 +30,10 @@ def explicar(e: FalloAru) -> str:
     for detalle in _detalles(e):
         if f"{clave}_{detalle}" in _ERRORES:
             clave = f"{clave}_{detalle}"
-    return _ERRORES[clave].format_map(_PALABRAS | e.datos)
+    datos = dict(e.datos)
+    if datos.get("nombre") == RESPUESTA:  # su nombre interno no le dice nada a la persona
+        datos["nombre"] = _PALABRAS["respuesta"]
+    return _ERRORES[clave].format_map(_PALABRAS | datos)
 
 
 def _detalles(e: FalloAru) -> list[str]:

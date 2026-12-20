@@ -111,3 +111,9 @@ def test_escribir_un_dato():
     assert escribir_dato(vivido(5)) == "5"
     assert escribir_dato(contado("Ana")) == "Ana [dato recibido]"
     assert escribir_dato(supuesto(5)) == "5 [supuesto]"
+
+
+def test_un_mensaje_nombra_la_respuesta_con_su_palabra():
+    _, e = correr('"?" {preguntar}.\n{respuesta} (5 < 10) {verificar}.', "2")
+    assert e.codigo is Codigo.VERIFICACION_SIN_NOMBRE
+    assert f"«{PALABRAS['respuesta']}»" in explicar(e)
